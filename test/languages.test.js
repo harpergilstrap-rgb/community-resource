@@ -32,13 +32,18 @@ test("built-in translations cover controls and preserve names and unmatched sent
   assert.equal(biographyParagraphs.length, 4);
 
   for (const language of ["es", "fr", "de"]) {
-    for (const text of ["Translate page", "Accessibility settings", "Larger text", "High contrast", "Underline links", "Reduce motion", "Reset settings", "Selected date", "Bookmark", "Messages & privacy", "Send a message", "Coordinator inbox", "Coordinator email", "Mark as read", "Mark resolved", "New", "The message form needs JavaScript and the configured Supabase connection. No message is sent unless you submit the form.", "JavaScript is required to send a message. The form is unavailable until JavaScript is enabled.", "Time not published"]) {
+    for (const text of ["Translate page", "Accessibility settings", "Larger text", "High contrast", "Underline links", "Reduce motion", "Reset settings", "Selected date", "Bookmark", "Private coordinator messages", "Send a message", "Coordinator inbox", "Coordinator email", "Mark as read", "Mark resolved", "New", "The message form needs JavaScript and the configured Supabase connection. No message is sent unless you submit the form.", "JavaScript is required to send a message. The form is unavailable until JavaScript is enabled.", "Time not published"]) {
       assert.notEqual(translate(language, text), text, `${language}: ${text}`);
     }
     assert.notEqual(
-      translate(language, "Messages are sent to the configured Supabase project. Only coordinators allowed by its Row Level Security policies can open the inbox."),
-      "Messages are sent to the configured Supabase project. Only coordinators allowed by its Row Level Security policies can open the inbox.",
-      `${language}: Supabase messaging and RLS notice`,
+      translate(language, "Send a message or local-resource suggestion directly to the Common Ground coordinator. The message form submits to Supabase, and the coordinator reviews it in a signed-in inbox."),
+      "Send a message or local-resource suggestion directly to the Common Ground coordinator. The message form submits to Supabase, and the coordinator reviews it in a signed-in inbox.",
+      `${language}: Supabase messaging description`,
+    );
+    assert.notEqual(
+      translate(language, "Supabase powers messaging on this GitHub Pages site. Submitted messages are stored in the"),
+      "Supabase powers messaging on this GitHub Pages site. Submitted messages are stored in the",
+      `${language}: GitHub Pages messaging status`,
     );
     assert.notEqual(
       translate(language, "No upcoming city events are listed right now. Check the City's official calendars for current dates."),

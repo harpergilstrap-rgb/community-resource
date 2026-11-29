@@ -125,7 +125,10 @@ test("Supabase messaging is static-hosted, RLS-backed, and never uses a secret k
   assert.match(home, /id="coordinator-login-form" method="post" action="\.\/" hidden/);
   assert.match(home, /class="honeypot"/);
   assert.match(home, /cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\./);
-  assert.match(home, /Only coordinators permitted by its Row Level Security policies can open the inbox/);
+  assert.match(home, /Supabase powers messaging on this GitHub Pages site/);
+  assert.match(home, /only coordinator accounts allowed by this project's Row Level Security policies can read the inbox/);
+  assert.match(home, /The message form submits to Supabase/);
+  assert.doesNotMatch(home, /Private messages unavailable|GitHub Pages serves static files and cannot provide secure message storage|They are disabled on this static GitHub Pages site/);
   assert.match(home, /RSVP counts are saved only in your browser/);
   assert.match(home, /saved events are visible only on this device/);
   assert.match(home, /class="calendar-filters" role="group"/);
