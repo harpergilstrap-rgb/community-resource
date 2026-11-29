@@ -6,9 +6,9 @@
 
 Common Ground addresses the 2026–2027 FBLA Web Design community-resource topic: helping people move from a local need to a trustworthy organization, event, or next step. The primary audience is Cartersville-area residents and families seeking services, recreation, events, or volunteer opportunities. Secondary audiences are residents looking for public leadership information and Cartersville High students exploring the local volunteer-event demo.
 
-The design objective is to reduce search friction without presenting Common Ground as the service provider or source of record. The site aggregates concise starting points and links to the responsible organization, identifies uncertain or unpublished event details, and asks visitors to verify changing information with the host. The site does not promise that third-party services are available, collect student credentials, or publish student demo submissions.
+The goal is to shorten the path from a local need to a trustworthy next step without presenting Common Ground as the service provider. Listings link to the responsible organization and flag uncertain or unpublished event details. Visitors are asked to confirm changing information with the host. The site does not guarantee third-party service availability, collect school credentials, or publish student demo submissions.
 
-The audience and task model is a planning hypothesis based on the project topic and source review. No resident interview, survey, moderated usability, or production-analytics results are documented here; these assumptions still need validation with community members.
+The audience and task model is a planning hypothesis based on the topic and source review. This report contains no resident interviews, surveys, usability results, or production analytics. Validate these assumptions with community members before treating them as established needs.
 
 ### Information architecture and task flows
 
@@ -18,33 +18,44 @@ The three-page structure separates related tasks while retaining a shared brand,
 - **Clubs & Teams:** browse eight local group listings, filter by category, save favorites, and follow published dates.
 - **Mayor:** read a sourced public-service summary and follow official links for current information and contact details.
 
-The intended task flow is need → relevant listing or date → official host details. The home page puts the resource directory and calendar near the top-level navigation, keeps 211 visible for referral needs, and distinguishes dated events from live organizer search pages. The Mayor and Clubs pages keep public-information and participation content separate so visitors do not confuse editorial summaries with official records.
+The intended task flow is need → relevant listing or date → official host details. The home page prioritizes the resource directory and calendar, keeps 211 visible, and distinguishes dated events from live organizer searches. The Mayor and Clubs pages separate public information from participation tasks and link summaries to official sources.
+
+### Planning-to-implementation traceability
+
+| User need / requirement | Interface and implementation response | Verification evidence and limit |
+| --- | --- | --- |
+| Find a local starting point | Home directory cards link to community resources and identify source organizations. | Static-link and deployment-path checks; no measured resident task-completion study |
+| Find a date and take a next step | Published event feed, date selection, category/My clubs filters, bookmarks, organizer detail links, and federal holidays. | Calendar/date/filter/holiday flows covered by Node tests; no rendered browser or user study |
+| Explore clubs and volunteer options | Eight source-linked club listings, category/favorite filters, event links, and volunteer directory pages. | Club filters, favorites, feed rendering, and descriptions covered by tests; source schedules still require manual checking |
+| Submit a volunteer idea | Clearly labeled browser-only school demo with date, location, description, duplicate-title, and RSVP-link validation. | Validation and local-state behavior tested; submissions are not sent or published |
+| Contact the coordinator | Supabase message form, password sign-in, coordinator inbox, and `new`/`read`/`resolved` status controls. | Mocked Supabase tests cover field mapping, Auth, row-ID updates, and error paths; deployed RLS remains unverified |
+| Use the site with access preferences or Spanish | Persistent text-size, contrast, link-decoration, and motion controls; selected Spanish/other dictionary translations. | Preference persistence and translation dictionaries tested; full keyboard, screen-reader, and human translation reviews remain |
 
 ### Design rationale and constraints
 
-The visual hierarchy uses Manrope for headings and DM Sans for interface text. Deep green identifies primary actions, lime highlights selected or high-priority states, and a pale blue-green surface distinguishes event planning from the directory. Reusable cards are reserved for individual resources, events, clubs, and volunteer listings; shared spacing and control styles reduce page-to-page variation. The local photographs establish place, but are explicitly illustrative and do not verify a service location.
+Manrope headings and DM Sans interface text establish typographic hierarchy. Deep green marks primary actions, lime highlights selected states, and pale blue-green separates event planning from the directory. Reusable cards present individual resources, events, clubs, and volunteer listings. Shared spacing and control styles keep pages consistent. Local photographs establish place but are illustrative; they do not verify service locations.
 
-Responsive CSS reflows resource, event, club, and volunteer layouts at defined breakpoints. The calendar retains seven keyboard-operable day buttons per week while its surrounding layout stacks at narrower widths. Keyboard focus, semantic landmarks, accessible names, live status messages, and reduced-motion preferences are included as design requirements. These are implementation decisions, not evidence of full WCAG conformance or testing on every device.
+Responsive breakpoints reflow resource, event, club, and volunteer layouts. The calendar keeps seven keyboard-operable day buttons per week while the surrounding layout stacks on narrower screens. The design includes visible focus, semantic landmarks, accessible names, live status messages, and reduced-motion preferences. These features do not establish full WCAG conformance or compatibility with every device.
 
 ## Content and source decisions
 
-The published event feed is maintained in `public/community-events.json`; it is not automatically synchronized with organizer calendars. The homepage filters out past featured events, while the calendar keeps historical dates for reference. Event updates therefore require a source check and a code change before deployment.
+The event feed in `public/community-events.json` is maintained manually, not synchronized with organizer calendars. The home page hides past featured events; the calendar retains them as historical references. Updating dates requires checking the source and redeploying the site.
 
-City meeting entries link to their individual City of Cartersville calendar pages and ask visitors to confirm the venue. On November 18, 2026, the City pages for the [November 10 Planning Commission](https://www.cartersvillega.gov/Calendar.aspx?EID=847), [November 12 Board of Zoning Appeals](https://www.cartersvillega.gov/Calendar.aspx?EID=849), [November 17 Historic Preservation Commission](https://www.cartersvillega.gov/Calendar.aspx?EID=805), and [November 19 City Council](https://www.cartersvillega.gov/Calendar.aspx?EID=792) listed their dates, times, and the third floor of City Hall. These dates have passed; the entries remain historical references. Event details can change.
+City meeting entries link to individual City of Cartersville event pages and advise visitors to confirm venues. On November 18, 2026, the City pages for the [November 10 Planning Commission](https://www.cartersvillega.gov/Calendar.aspx?EID=847), [November 12 Board of Zoning Appeals](https://www.cartersvillega.gov/Calendar.aspx?EID=849), [November 17 Historic Preservation Commission](https://www.cartersvillega.gov/Calendar.aspx?EID=805), and [November 19 City Council](https://www.cartersvillega.gov/Calendar.aspx?EID=792) listed their dates, times, and the third floor of City Hall. Those dates have passed and remain as historical references. Event details can change.
 
-The calendar generates U.S. federal holidays by year, including observed weekday dates when the holiday falls on a weekend, based on the [U.S. Office of Personnel Management federal holiday schedule](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/). OPM uses the statutory name Columbus Day for the October holiday; the site uses the alternative name Indigenous Peoples' Day. An accompanying note explains that employers can set different closure schedules. The City calendar is linked for downtown events, office closures, and additional city listings.
+The calendar generates U.S. federal holidays by year, including observed weekdays when a holiday falls on a weekend, using the [U.S. Office of Personnel Management schedule](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/). OPM uses the statutory name Columbus Day; the site uses Indigenous Peoples' Day and notes that employer closures vary. The City calendar links to additional downtown events, office closures, and local listings.
 
-Current 5K and running opportunities are linked to ACTIVE's Cartersville running directory; parade and festival announcements are linked to the City's Downtown Community Events calendar. These are discovery sources, not dated event records. No parade or 5K date, start time, venue, or registration was invented where an organizer had not published it.
+The site links to ACTIVE's Cartersville running directory for races and to the City's Downtown Community Events calendar for parades and festivals. These are discovery sources, not dated event records. No unpublished dates, times, venues, or registration details are invented.
 
-The volunteer section links to [Cartersville Parks & Recreation's Pine Mountain volunteer page](https://www.cartersvillega.gov/300/Volunteer-Opportunities) and location-filtered volunteer searches for Rome and Emerson. The searches can include nearby towns, so visitors are asked to confirm the host address and travel distance.
+The volunteer section links to [Cartersville Parks & Recreation's Pine Mountain page](https://www.cartersvillega.gov/300/Volunteer-Opportunities) and location-filtered searches for Rome and Emerson. Search results may include nearby towns; visitors should confirm each host's address and travel distance.
 
-The Mayor page summarizes the [City of Cartersville's published profile for Matt Santini](https://www.cartersvillega.gov/286/Mayor), including his mayoral tenure, education, professional background, cited public-service roles, official email, and office/mailing addresses. It omits unrelated family details and does not invent a direct phone number.
+The Mayor page summarizes the [City's profile of Matt Santini](https://www.cartersvillega.gov/286/Mayor), including his tenure, education, professional background, public-service roles, official email, and office and mailing addresses. It omits unrelated family details and does not invent a direct phone number.
 
-The Clubs & Teams page includes eight local sports, community, and school-volunteer listings. Every English description is exactly 50 words; an automated test checks this requirement. The City's [basketball](https://www.cartersvillega.gov/303/Basketball-2026), [baseball](https://www.cartersvillega.gov/305/Boys-Baseball-2026), [softball](https://www.cartersvillega.gov/308/Girls-Softball-2026), and [adult programs](https://www.cartersvillega.gov/200/Adult-Programs) pages and individual club links are the primary sources. The City's November 2026 basketball evaluations have passed. The City lists December 5, 2026 picture day at Maurice Heard Gym, with its schedule still to be released; check the official page for updates. Other 2026 signup periods shown by the City have closed; future dates are not guessed. Search directories and student demo submissions are not independently verified.
+The Clubs & Teams page has eight sports, community, and school-volunteer listings. An automated test checks that each English description contains exactly 50 words. Primary sources include the City's [basketball](https://www.cartersvillega.gov/303/Basketball-2026), [baseball](https://www.cartersvillega.gov/305/Boys-Baseball-2026), [softball](https://www.cartersvillega.gov/308/Girls-Softball-2026), and [adult programs](https://www.cartersvillega.gov/200/Adult-Programs) pages and individual club sites. The November 2026 basketball evaluations have passed. The City lists picture day for December 5, 2026, at Maurice Heard Gym; its schedule is not yet published. Other listed 2026 signup periods have closed. Future dates are not guessed, and search results and student-demo submissions are not independently verified.
 
 ## Asset and rights documentation
 
-Seven previously unverified stock photographs were replaced with Cartersville images from Wikimedia Commons. Each original file page identifies its creator and states that the copyright holder released it under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); these statements were checked on November 19, 2026. Images are stored locally as resized Wikimedia thumbnails and may be cropped by the page layout. Photographs are illustrative, not confirmation of the location of a particular service.
+Seven stock photographs were replaced with Cartersville images from Wikimedia Commons. Their file pages credit the creators and state a [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) release; those statements were checked on November 19, 2026. Resized thumbnails are stored locally and may be cropped. Photos are illustrative, not proof of a service location.
 
 | Placement | Original file and creator | Rights |
 | --- | --- | --- |
@@ -56,22 +67,22 @@ Seven previously unverified stock photographs were replaced with Cartersville im
 | Activities card | [Dellinger Park pavilion, 2018](https://commons.wikimedia.org/wiki/File:Dellinger_Park,_Cartersville_GA_April_2018_2.jpg), Thomson200 | CC0 1.0 |
 | Facility reservations card | [Dellinger Park pavilion, 2023](https://commons.wikimedia.org/wiki/File:Dellinger_Park_pavillion.jpg), Clifflandis | CC0 1.0 |
 
-The mayor portrait previously embedded from the City site has been replaced with a link to the official profile. The City's [copyright notice](https://www.cartersvillega.gov/copyright) reserves rights to site content; a link does not establish permission to reuse its images. The site's summaries are original wording based on cited sources.
+The Mayor page links to the official portrait instead of embedding it. The City's [copyright notice](https://www.cartersvillega.gov/copyright) reserves rights to its site content; linking does not grant image-reuse permission. Site summaries are original wording based on cited sources.
 
-The site loads [DM Sans](https://github.com/google/fonts/blob/main/ofl/dmsans/OFL.txt) (© The DM Sans Project Authors) and [Manrope](https://github.com/google/fonts/blob/main/ofl/manrope/OFL.txt) (© The Manrope Project Authors) from Google Fonts; both are licensed under the SIL Open Font License 1.1. The Common Ground letter mark is drawn with site CSS, not a third-party logo. Names such as Microsoft, Unsplash, Rotary, and 211 identify their respective organizations or services; their appearance does not imply affiliation or endorsement. Links to external sites do not grant rights to reproduce their content or logos.
+The site loads [DM Sans](https://github.com/google/fonts/blob/main/ofl/dmsans/OFL.txt) and [Manrope](https://github.com/google/fonts/blob/main/ofl/manrope/OFL.txt) from Google Fonts; both use the SIL Open Font License 1.1. The Common Ground letter mark is original CSS artwork. Third-party names identify their respective services and do not imply endorsement or grant rights to reproduce their logos or content.
 
 ## Interaction and accessibility
 
-- **Community calendar:** month navigation, Today, date selection, category filters, My clubs, event bookmarks, event details, and a browser-local RSVP counter. Published dates load from `public/community-events.json`; federal holidays are generated in JavaScript. Bookmarks, favorites, and RSVP counts persist only in that browser and are not shared across visitors or devices.
-- **Club discovery:** eight source-linked listings can be filtered by sports, community, volunteering, or favorites. Favorite club dates are included in the My clubs calendar filter.
-- **Student volunteer demo:** this is a local-browser simulation, not school authentication or a public event-submission service. It collects no school credentials and stores submitted demo events only on the visitor's device. Client-side checks validate date/time, location, description length, RSVP host, and duplicate titles; because no server accepts the submission, these checks are not a security or moderation boundary.
-- **Private messages:** the browser maps the form's name and email fields to Supabase columns `sender_name` and `sender_email`, and inserts only those fields plus `message`. The coordinator dialog signs in with Supabase Auth; the inbox selects the existing message columns and updates the row selected by `id`. Its `status` values are `new`, `read`, and `resolved`. Supabase Row Level Security (RLS), not frontend visibility, determines which authenticated coordinator may read or update rows. There are no sender threads, coordinator replies, or email notifications.
-- **Accessibility preferences:** the shared utility bar offers persistent larger text, high contrast, underlined links, and reduced motion. Semantic landmarks, skip links, visible focus styles, labels, live regions, stateful `aria-pressed`/`aria-expanded` attributes, Escape-dismissable menus, image alt text, and keyboard-operable controls are used across the page family.
-- **Language selection:** built-in Spanish, French, and German dictionaries translate selected interface strings, the Mayor biography, and club descriptions. This is partial, hand-authored translation, not automatic full-page translation. Private message content and identifiers are excluded from translation. The selected language is stored in browser storage.
+- **Community calendar:** navigate months, select dates, filter categories or My clubs, bookmark events, open host details, and RSVP locally. Published events load from `public/community-events.json`; federal holidays are generated in JavaScript. Bookmarks, favorites, and RSVP counts stay in the visitor's browser and are not shared across devices.
+- **Club discovery:** filter eight source-linked listings by sport, community, volunteering, or favorites. Favorite club events appear in the My clubs calendar filter.
+- **Student volunteer demo:** a browser-only simulation, not school authentication or a public submission service. It collects no school credentials and stores demo events only on the current device. Client-side checks validate dates, locations, descriptions, RSVP hosts, and duplicate titles; they are not a server-side security or moderation boundary.
+- **Private messages:** the form maps `name` to `sender_name` and `email` to `sender_email`, then inserts those fields and `message` into Supabase. Coordinators sign in with Supabase Auth. The inbox reads the existing schema and updates the selected row by `id` using `new`, `read`, or `resolved` status values. RLS controls access. Sender threads, coordinator replies, and email notifications are not implemented.
+- **Accessibility preferences:** the shared utility bar saves larger-text, high-contrast, underline-link, and reduced-motion settings. Semantic landmarks, skip links, visible focus, labeled controls, live regions, `aria-pressed`/`aria-expanded`, Escape-dismissable menus, image alt text, and keyboard-operable controls support access across pages.
+- **Language selection:** hand-authored Spanish, French, and German dictionaries translate selected interface text, the Mayor biography, and club descriptions. This is partial translation, not automatic full-page translation. Private message content and identifiers are excluded. The selected language is stored in browser storage.
 
-The public Supabase Project URL and publishable key are browser-visible configuration in `public/supabase-config.js`; no service-role key is included. Client validation improves form feedback but can be bypassed. The database must enforce column access, length constraints, anonymous insert-only access, and coordinator authorization with its existing grants and RLS policies. Public anonymous inserts can attract spam; consider a CAPTCHA or trusted rate-limited endpoint if operational experience shows abuse.
+The Supabase Project URL and publishable key in `public/supabase-config.js` are public browser configuration; no service-role key is included. Client validation improves feedback but can be bypassed. Enforce column access, input limits, anonymous insert-only access, and coordinator authorization with database grants, constraints, and RLS. Anonymous inserts can attract spam; add CAPTCHA or trusted rate limiting if operational needs require it.
 
-Visible supporting text, labels, and controls use a 12px minimum, with display text larger. Representative WCAG contrast ratios calculated from the current interface colors are 12.45:1 for primary text on the page background, 5.92:1 for muted text on that background, 5.49:1 for coral text on paper, 5.10:1 for coral on the blue section, 8.82:1 for dark green on lime, and 7.76:1 for white on green. The keyboard focus indicator includes a dark outer ring with 11.15:1 contrast against the page background. These calculations are targeted checks, not a full WCAG conformance audit.
+Styles target at least 12px for visible supporting text, labels, and controls. Representative WCAG contrast calculations are 12.45:1 for primary text on the page background, 5.92:1 for muted text on that background, 5.49:1 for coral on paper, 5.10:1 for coral on blue, 8.82:1 for dark green on lime, and 7.76:1 for white on green. The dark outer focus ring measures 11.15:1 against the page background. These token-pair calculations are not a rendered-page or full WCAG audit.
 
 ## Development and technical decisions
 
@@ -84,6 +95,16 @@ Visible supporting text, labels, and controls use a 12px minimum, with display t
 | Visual system | Manrope headings, DM Sans interface text, shared color/spacing tokens, and a common responsive subpage stylesheet. | Supports consistent hierarchy and interaction patterns across the Home, Mayor, and Clubs pages. |
 
 The local Node preview serves static files and the event feed, and its Content Security Policy allows the Supabase CDN and project endpoints. It no longer reads or writes `data/private-messages.json` and has no message-specific API routes. The home page defines breakpoints at 850px, 650px, 390px, and 360px; the subpages share breakpoints at 850px and 650px with additional narrow-screen refinements. These CSS rules describe the intended responsive behavior; they are not a substitute for real-browser/device verification.
+
+The documented development process has five stages:
+
+1. Define the topic, audiences, tasks, and scope.
+2. Verify local content against primary sources and document asset rights.
+3. Organize page roles, navigation, and user flows.
+4. Build the shared visual system, accessible interactions, static event feed, and Supabase messaging integration.
+5. Run feature-regression and static-hosting tests.
+
+This sequence summarizes the project artifacts. It does not claim Agile ceremonies, stakeholder sign-off, or user-tested iterations.
 
 ## FBLA Website Design 2026–2027 alignment
 
@@ -126,12 +147,12 @@ The latest `node --test` run used Node.js v24.22.2 and passed **21 tests with 0 
 
 ## Success indicators
 
-Every numeric value below is a **proposed acceptance target**, not an observed statistic or user result. The measurement plans have not yet been carried out unless explicitly listed under verification above.
+These are proposed acceptance targets, not measured results. Current evidence appears in the final column; no participant study or production metric is reported.
 
 | Indicator | Proposed target | Definition and measurement method | Current evidence |
 | --- | --- | --- | --- |
-| Resource discovery task completion | At least 4 of 5 planned participants find a relevant resource and open its source page within 60 seconds | Moderated task test; completion rate = successful tasks ÷ attempted tasks | Not measured |
-| Calendar task completion | At least 4 of 5 planned participants find a published event and open the host details within 60 seconds | Moderated task test; record completion and time-on-task | Not measured |
+| Resource discovery task completion | At least 4 of 5 participants find a relevant resource and open its source page within 60 seconds | Planned moderated task test; completion rate = successful tasks ÷ attempted tasks | Not measured |
+| Calendar task completion | At least 4 of 5 participants find a published event and open host details within 60 seconds | Planned moderated task test; record completion and time-on-task | Not measured |
 | Responsive compatibility | No horizontal overflow at 320px, 390px, 768px, and 1440px | Browser viewport tests on mobile, tablet, and desktop layouts | CSS breakpoints exist; browser measurements pending |
 | Keyboard/accessibility operation | All primary navigation, calendar, filter, form, and coordinator-inbox flows can be completed using a keyboard | Manual keyboard test; supplement with automated WCAG checks and screen-reader review | Preference-control logic is covered by Node tests; full audit pending |
 | Supabase authorization | Anonymous users cannot read/update messages; only RLS-approved coordinators can read/update status | Test the deployed project with anonymous, unapproved, and approved accounts; verify database responses | Mocked permission/error paths pass; live RLS test pending |
