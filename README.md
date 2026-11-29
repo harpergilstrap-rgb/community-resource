@@ -1,38 +1,32 @@
-# community-resource
+# Common Ground
 # FBLA Web Design 2026-2027
 
-See [PROJECT_REPORT.md](PROJECT_REPORT.md) for the planning rationale, implementation notes, accessibility choices, verification evidence, and success metrics.
-The site also has a Sources & credits section documenting its photographs and their licenses; see the report for the full asset inventory.
+See [PROJECT_REPORT.md](PROJECT_REPORT.md) for the planning rationale, accessibility choices, source documentation, and verification notes.
 
 ## Pages
 
-- `/` — community directory, calendar, volunteer links, and private messages.
-- `/mayor` — official public biography and contact information for Mayor Matt Santini.
-- `/clubs` — clubs, teams, signup links, and favorite controls. Each listing has a 50-word description.
-## Run locally
+- `/` — community directory, calendar, volunteer links, and a browser-only event demo.
+- `/mayor.html` — official public biography and contact information for Mayor Matt Santini.
+- `/clubs.html` — clubs, teams, signup links, and browser-saved favorites.
 
-This site uses Node.js built-in modules and has no package dependencies.
+## GitHub Pages
+
+The workflow in `.github/workflows/pages.yml` deploys the `public/` directory when changes are pushed to `main`. Configure the repository's Pages source to **GitHub Actions**. The published site is static and does not require a Node server or backend API.
+
+`public/community-events.json` contains the published event feed; update it when organizers publish new dates. Event suggestions, RSVP counts, bookmarks, club favorites, accessibility preferences, and the selected language are stored in the visitor's browser; they are not shared across visitors or devices. Student event creation is a local demo, not school sign-in or a public submission system.
+
+The built-in Spanish, French, and German options translate selected interface text only. Provider-backed full-page translation is not available on the static site. The site UI does not provide secure private messages or a coordinator inbox in static or local preview; GitHub Pages cannot provide the required private server-side storage, and the page does not collect or send messages.
+
+## Local preview
+
+Run the existing Node server to preview the site at `http://localhost:4173`:
 
 ```sh
-ADMIN_PASSWORD='use-a-unique-password-at-least-16-characters' node server.js
+node server.js
 ```
 
-Open `http://localhost:4173`. Choose a unique admin password with at least 16 characters. Without it, the public site runs but the private message form and inbox stay disabled.
-
-## Private messages
-
-Messages are stored in `data/private-messages.json`, outside the public directory, with owner-only file permissions. Admin sign-in uses an `HttpOnly`, `SameSite=Strict` session cookie; message text is never stored in browser storage. The coordinator replies in the authenticated inbox. Senders return to their thread with a private link; anyone who has that link can read and reply, so treat it like a password. Replies appear in the thread and are not emailed.
-
-For deployment, use HTTPS, set `NODE_ENV=production`, `ADMIN_PASSWORD` (16+ characters), and `PUBLIC_ORIGIN` to the site's HTTPS URL. Keep the `data` directory on private persistent storage with backups. Do not deploy the inbox on an untrusted shared host.
-
-## Calendar and languages
-
-The calendar includes current City of Cartersville meetings, published youth basketball evaluations, and generated U.S. federal holidays. It can filter by sport, club, volunteering, community, holiday, saved event, or favorite club. Favoriting a team or club adds its published events to the `My clubs` filter. The event finder links to the City downtown calendar and ACTIVE's Cartersville running listings; those searches are not dated RSVP events, so verify schedules with each organizer.
-
-Set `TRANSLATOR_KEY` and `TRANSLATOR_REGION` to enable Microsoft Translator's supported-language list and public-page translation. Known local names are marked as non-translatable; private conversation threads, inbox content, and form values are excluded. Without those credentials, Spanish, French, and German translate selected interface text, the mayor's biography, and club descriptions, but other text remains in English. The selected language is saved in browser storage when available.
-
-Cartersville High event creation is a clearly labeled local demo only. It does not authenticate through Microsoft or verify student identity, and is disabled in production until a real school identity integration is configured.
+The browser UI uses the same static event feed and browser-only state as the GitHub Pages deployment. The legacy API routes in `server.js` are not wired to the site UI; private messaging is unavailable in both the static build and local preview.
 
 ## Event links
 
-The November 2026 meeting dates and times were checked against the City of Cartersville calendar. RSVP / details links open each meeting's official page. Some city entries do not publish a specific room; confirm venue and attendance requirements with the host.
+The November 2026 meeting and basketball-evaluation dates are retained for reference but have passed. The City lists youth basketball picture day on December 5, 2026, at Maurice Heard Gym; its schedule had not been published when checked on November 29. Verify current schedules, locations, and attendance requirements with each organizer.

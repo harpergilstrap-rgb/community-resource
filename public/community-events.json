@@ -1,0 +1,105 @@
+{
+  "events": [
+    {
+      "id": "cartersville-council-2026-11-05",
+      "title": "City Council Meeting",
+      "category": "community",
+      "startsAt": "2026-11-05T19:00:00-05:00",
+      "place": "Third floor of City Hall, Cartersville, GA 30120",
+      "description": "City Council considers municipal matters and public business during this regular city meeting.",
+      "rsvpUrl": "https://www.cityofcartersville.org/Calendar.aspx?EID=791",
+      "source": "City of Cartersville",
+      "status": "done",
+      "rsvpCount": 0
+    },
+    {
+      "id": "cartersville-planning-2026-11-10",
+      "title": "Planning Commission Meeting",
+      "category": "community",
+      "startsAt": "2026-11-10T17:30:00-05:00",
+      "place": "Cartersville, GA 30120; confirm venue on the official event page.",
+      "description": "The Planning Commission reviews local land-use requests and planning matters during this scheduled public meeting.",
+      "rsvpUrl": "https://www.cartersvillega.gov/Calendar.aspx?EID=847",
+      "source": "City of Cartersville",
+      "status": "done",
+      "rsvpCount": 0
+    },
+    {
+      "id": "cartersville-zoning-2026-11-12",
+      "title": "Board of Zoning Appeals Meeting",
+      "category": "community",
+      "startsAt": "2026-11-12T17:30:00-05:00",
+      "place": "Cartersville, GA 30120; confirm venue on the official event page.",
+      "description": "The Board of Zoning Appeals reviews local zoning matters during this scheduled Cartersville public meeting.",
+      "rsvpUrl": "https://www.cartersvillega.gov/Calendar.aspx?EID=849",
+      "source": "City of Cartersville",
+      "status": "done",
+      "rsvpCount": 0
+    },
+    {
+      "id": "youth-basketball-8u-boys-evaluation-2026-11-09",
+      "title": "Youth Basketball 8U Boys Evaluation",
+      "category": "sport",
+      "clubId": "youth-basketball",
+      "startsAt": "2026-11-09T18:00:00-05:00",
+      "place": "Cartersville, GA 30120; the 2026 listing did not specify the evaluation gym.",
+      "description": "The City scheduled 8U boys basketball evaluations for 6:00 PM on November 9, 2026. This date has passed; check the official program page for current season information.",
+      "rsvpUrl": "https://www.cartersvillega.gov/303/Basketball-2026",
+      "source": "City of Cartersville Parks & Recreation",
+      "status": "done",
+      "rsvpCount": 0
+    },
+    {
+      "id": "cartersville-historic-preservation-2026-11-17",
+      "title": "Historic Preservation Commission Meeting",
+      "category": "community",
+      "startsAt": "2026-11-17T17:30:00-05:00",
+      "place": "Cartersville, GA 30120; confirm venue on the official event page.",
+      "description": "The Historic Preservation Commission discusses local preservation matters during this scheduled Cartersville public meeting.",
+      "rsvpUrl": "https://www.cartersvillega.gov/Calendar.aspx?EID=805",
+      "source": "City of Cartersville",
+      "status": "done",
+      "rsvpCount": 0
+    },
+    {
+      "id": "cartersville-council-2026-11-19",
+      "title": "City Council Meeting",
+      "category": "community",
+      "startsAt": "2026-11-19T19:00:00-05:00",
+      "place": "Cartersville, GA 30120; confirm venue on the official event page.",
+      "description": "City Council considers municipal matters and public business during this regular city meeting.",
+      "rsvpUrl": "https://www.cartersvillega.gov/Calendar.aspx?EID=792",
+      "source": "City of Cartersville",
+      "status": "done",
+      "rsvpCount": 0
+    },
+    {
+      "id": "youth-basketball-12u-boys-evaluation-2026-11-12",
+      "title": "Youth Basketball 12U Boys Evaluation",
+      "category": "sport",
+      "clubId": "youth-basketball",
+      "startsAt": "2026-11-12T18:00:00-05:00",
+      "place": "Cartersville, GA 30120; the 2026 listing did not specify the evaluation gym.",
+      "description": "The City scheduled 12U boys basketball evaluations for 6:00 PM on November 12, 2026. This date has passed; check the official program page for current season information.",
+      "rsvpUrl": "https://www.cartersvillega.gov/303/Basketball-2026",
+      "source": "City of Cartersville Parks & Recreation",
+      "status": "done",
+      "rsvpCount": 0
+    },
+    {
+      "id": "youth-basketball-picture-day-2026-12-05",
+      "title": "Youth Basketball Picture Day",
+      "category": "sport",
+      "clubId": "youth-basketball",
+      "dateKey": "2026-12-05",
+      "allDay": true,
+      "timeLabel": "Time not published",
+      "place": "Maurice Heard Gym, Cartersville, GA 30120",
+      "description": "The City lists youth basketball picture day for December 5, 2026; the schedule will be released later. Confirm participant times and details on the official program page.",
+      "rsvpUrl": "https://www.cartersvillega.gov/303/Basketball-2026",
+      "source": "City of Cartersville Parks & Recreation",
+      "status": "scheduled",
+      "rsvpCount": 0
+    }
+  ]
+}

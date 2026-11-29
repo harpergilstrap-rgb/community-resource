@@ -1,11 +1,73 @@
 const calendarEvents = [];
-const savedEventIds = new Set(JSON.parse(localStorage.getItem("common-ground-event-bookmarks") || "[]"));
-const favoriteClubIds = new Set(JSON.parse(localStorage.getItem("common-ground-favorite-clubs") || "[]"));
+const calendarStatus = document.querySelector("#calendar-status");
+let storageWarning = "";
+
+function announce(message, isError = false) {
+  calendarStatus.textContent = message;
+  calendarStatus.classList.toggle("error", isError);
+}
+
+function storageFailure(error) {
+  console.warn("Browser storage is unavailable or contains invalid saved data.", error);
+  storageWarning = "Browser storage is unavailable; changes may not persist after this visit.";
+  announce(storageWarning, true);
+}
+
+function readStoredJson(key, fallback, isValid) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return fallback;
+    const value = JSON.parse(raw);
+    if (!isValid(value)) throw new TypeError(`Invalid saved value for ${key}.`);
+    return value;
+  } catch (error) {
+    storageFailure(error);
+    return fallback;
+  }
+}
+
+function writeStoredJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    storageFailure(error);
+    return false;
+  }
+}
+
+function removeStoredValue(key) {
+  try {
+    localStorage.removeItem(key);
+    return true;
+  } catch (error) {
+    storageFailure(error);
+    return false;
+  }
+}
+
+function readStoredIdSet(key) {
+  const values = readStoredJson(key, [], Array.isArray);
+  return new Set(values.filter((value) => typeof value === "string"));
+}
+
+const savedEventIds = readStoredIdSet("common-ground-event-bookmarks");
+const favoriteClubIds = readStoredIdSet("common-ground-favorite-clubs");
+const rsvpEventIds = readStoredIdSet("common-ground-rsvped-events");
+const localEvents = readStoredJson("common-ground-local-events", [], Array.isArray)
+  .filter((event) => event && typeof event.id === "string");
+const storedRsvpCounts = readStoredJson(
+  "common-ground-local-rsvp-counts",
+  {},
+  (value) => value && typeof value === "object" && !Array.isArray(value),
+);
+const rsvpCounts = Object.fromEntries(
+  Object.entries(storedRsvpCounts).filter(([, count]) => Number.isInteger(count) && count >= 0),
+);
 const monthTitle = document.querySelector("#calendar-month-title");
 const calendarGrid = document.querySelector("#calendar-grid");
 const dayTitle = document.querySelector("#calendar-day-title");
 const dayEvents = document.querySelector("#calendar-day-events");
-const calendarStatus = document.querySelector("#calendar-status");
 const savedToggle = document.querySelector("#calendar-saved-toggle");
 const savedToggleLabel = document.querySelector("#calendar-saved-label");
 const studentButton = document.querySelector("#student-demo-login");
@@ -18,11 +80,12 @@ const descriptionCount = document.querySelector("#description-count");
 const rsvpDialog = document.querySelector("#rsvp-dialog");
 const rsvpForm = document.querySelector("#rsvp-form");
 const rsvpStatus = document.querySelector("#rsvp-status");
-let monthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-let selectedDate = new Date();
+const initialDate = dateFromCartersvilleKey(dateKeyInCartersville(new Date()));
+let monthCursor = new Date(initialDate.getFullYear(), initialDate.getMonth(), 1);
+let selectedDate = initialDate;
 let activeFilter = "all";
 let savedOnly = false;
-let studentSignedIn = false;
+let studentSignedIn = readStoredJson("common-ground-student-demo", false, (value) => typeof value === "boolean");
 
 function localDateKey(year, month, day) {
   return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -83,9 +146,20 @@ function federalHolidays(year) {
   });
 }
 
+function eventHasPassed(event, now) {
+  if (event.allDay && event.dateKey) return event.dateKey < dateKeyInCartersville(now);
+  return Boolean(event.startsAt && new Date(event.startsAt) < now);
+}
+
 function allEventsForYear(year) {
   const holidays = federalHolidays(year);
-  const listed = calendarEvents.filter((item) => item.status !== "deleted");
+  const now = new Date();
+  const listed = calendarEvents.filter((item) => item.status !== "deleted").map((item) => ({
+    ...item,
+    status: item.status === "scheduled" && eventHasPassed(item, now) ? "done" : item.status,
+    rsvpCount: rsvpCounts[item.id] ?? item.rsvpCount ?? 0,
+    canManage: studentSignedIn && item.scope === "school" && item.createdBy === "local-demo",
+  }));
   return [...listed, ...holidays];
 }
 
@@ -117,18 +191,17 @@ function renderFavoriteCalendars() {
     const link = document.createElement("a");
     link.href = club.calendar;
     link.textContent = `${club.title} dates ↗`;
-    if (link.href.startsWith("https://")) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+    if (new URL(club.calendar, document.baseURI).origin !== window.location.origin) {
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
     section.append(link);
   });
   dayEvents.append(section);
 }
 
-function announce(message, isError = false) {
-  calendarStatus.textContent = message;
-  calendarStatus.classList.toggle("error", isError);
-}
-
 function timeLabel(event) {
+  if (event.timeLabel) return event.timeLabel;
   if (event.allDay) return "All day";
   return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(event.startsAt));
 }
@@ -154,7 +227,7 @@ function makeEventCard(event) {
   const actions = document.createElement("div");
   actions.className = "calendar-event-actions";
 
-  if (event.category !== "holiday") {
+  if (event.category !== "holiday" && event.status === "scheduled") {
     if (event.rsvpUrl) {
       const link = document.createElement("a");
       link.href = event.rsvpUrl;
@@ -168,10 +241,15 @@ function makeEventCard(event) {
       const rsvpButton = document.createElement("button");
       rsvpButton.type = "button";
       rsvpButton.className = "calendar-rsvp-link";
-      rsvpButton.textContent = "RSVP";
-      rsvpButton.addEventListener("click", () => openRsvp(event));
+      const alreadyRsvped = rsvpEventIds.has(event.id);
+      rsvpButton.textContent = alreadyRsvped ? "RSVP'd here" : "RSVP";
+      rsvpButton.disabled = alreadyRsvped;
+      if (!alreadyRsvped) rsvpButton.addEventListener("click", () => openRsvp(event));
       actions.append(rsvpButton);
     }
+  }
+
+  if (event.category !== "holiday") {
     const bookmark = document.createElement("button");
     bookmark.type = "button";
     bookmark.className = "calendar-bookmark";
@@ -251,7 +329,7 @@ function renderMonth() {
       button.setAttribute("aria-pressed", String(localDateKey(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate()) === key));
       button.setAttribute("aria-label", `${new Intl.DateTimeFormat("en-US", { dateStyle: "full" }).format(date)}${matchingEvents.length ? `, ${matchingEvents.length} listed ${matchingEvents.length === 1 ? "item" : "items"}` : ""}`);
       if (date.getMonth() !== monthCursor.getMonth()) button.classList.add("outside-month");
-      if (key === localDateKey(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) button.classList.add("today");
+      if (key === dateKeyInCartersville(new Date())) button.classList.add("today");
       const number = document.createElement("span");
       number.className = "calendar-day-number";
       number.textContent = String(date.getDate());
@@ -284,31 +362,48 @@ function renderMonth() {
 function toggleBookmark(id) {
   if (savedEventIds.has(id)) savedEventIds.delete(id);
   else savedEventIds.add(id);
-  localStorage.setItem("common-ground-event-bookmarks", JSON.stringify([...savedEventIds]));
+  writeStoredJson("common-ground-event-bookmarks", [...savedEventIds]);
   savedToggleLabel.textContent = savedEventIds.size ? `Saved (${savedEventIds.size})` : "Saved events";
   renderMonth();
   window.applyCommunityLanguage?.();
 }
 
+function validEvent(item) {
+  const hasStartTime = typeof item?.startsAt === "string" && !Number.isNaN(Date.parse(item.startsAt));
+  const hasAllDayDate = item?.allDay === true && typeof item.dateKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.dateKey);
+  return item
+    && typeof item.id === "string"
+    && typeof item.title === "string"
+    && typeof item.category === "string"
+    && (hasStartTime || hasAllDayDate)
+    && typeof item.place === "string"
+    && typeof item.description === "string"
+    && typeof item.status === "string";
+}
+
 async function fetchEvents() {
   try {
-    const response = await fetch("/api/events", { cache: "no-store" });
-    if (!response.ok) throw new Error("Community events are unavailable right now.");
+    const response = await fetch("./community-events.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("The published community event list is unavailable right now.");
     const result = await response.json();
-    calendarEvents.splice(0, calendarEvents.length, ...result.events);
-    announce(`${calendarEvents.length} community and school event listings loaded.`);
+    if (!Array.isArray(result.events) || result.events.some((item) => !validEvent(item))) {
+      throw new Error("The published community event list has invalid data.");
+    }
+    calendarEvents.splice(0, calendarEvents.length, ...result.events, ...localEvents);
+    announce(storageWarning || `${calendarEvents.length} published and local event listings loaded.`, Boolean(storageWarning));
     renderMonth();
     window.applyCommunityLanguage?.();
   } catch (error) {
-    announce(error.message, true);
+    calendarEvents.splice(0, calendarEvents.length, ...localEvents);
+    announce(storageWarning ? `${error.message} ${storageWarning}` : error.message, true);
     renderMonth();
   }
 }
 
 function openRsvp(event) {
+  rsvpForm.reset();
   document.querySelector("#rsvp-event-id").value = event.id;
   document.querySelector("#rsvp-event-title").textContent = event.title;
-  rsvpForm.reset();
   announceRsvp("");
   rsvpDialog.showModal();
     document.querySelector("#rsvp-close").focus();
@@ -328,19 +423,29 @@ descriptionInput.addEventListener("input", () => {
 rsvpForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = rsvpForm.querySelector("button[type=submit]");
+  const form = new FormData(rsvpForm);
+  const eventId = form.get("eventId");
+  const selectedEvent = calendarEvents.find((item) => item.id === eventId);
+  if (!selectedEvent || selectedEvent.status !== "scheduled" || selectedEvent.rsvpUrl
+    || Date.parse(selectedEvent.startsAt) <= Date.now()) {
+    announceRsvp("This event does not accept an RSVP on this site.", true);
+    return;
+  }
+  if (rsvpEventIds.has(eventId)) {
+    announceRsvp("You have already RSVP'd for this event in this browser.");
+    return;
+  }
   button.disabled = true;
-  announceRsvp("Saving your RSVP...");
+  announceRsvp("Saving this RSVP in your browser...");
   try {
-    const form = new FormData(rsvpForm);
-      const response = await fetch(`/api/events/${encodeURIComponent(form.get("eventId"))}/rsvp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Could not save your RSVP.");
-    announceRsvp(`You're on the list. ${result.rsvpCount} ${result.rsvpCount === 1 ? "neighbor has" : "neighbors have"} RSVP'd.`);
+    rsvpEventIds.add(eventId);
+    rsvpCounts[eventId] = (rsvpCounts[eventId] ?? selectedEvent.rsvpCount ?? 0) + 1;
+    writeStoredJson("common-ground-rsvped-events", [...rsvpEventIds]);
+    writeStoredJson("common-ground-local-rsvp-counts", rsvpCounts);
     await fetchEvents();
+    announceRsvp(storageWarning
+      ? "Your RSVP is counted for this visit only because browser storage is unavailable."
+      : `RSVP saved on this browser. ${rsvpCounts[eventId]} ${rsvpCounts[eventId] === 1 ? "neighbor has" : "neighbors have"} RSVP'd here.`);
   } catch (error) { announceRsvp(error.message, true); }
   finally { button.disabled = false; }
 });
@@ -350,7 +455,11 @@ rsvpDialog.addEventListener("click", (event) => { if (event.target === rsvpDialo
 
 document.querySelector("#calendar-prev").addEventListener("click", () => { monthCursor = new Date(monthCursor.getFullYear(), monthCursor.getMonth() - 1, 1); selectedDate = new Date(monthCursor.getFullYear(), monthCursor.getMonth(), 1); renderMonth(); });
 document.querySelector("#calendar-next").addEventListener("click", () => { monthCursor = new Date(monthCursor.getFullYear(), monthCursor.getMonth() + 1, 1); selectedDate = new Date(monthCursor.getFullYear(), monthCursor.getMonth(), 1); renderMonth(); });
-document.querySelector("#calendar-today").addEventListener("click", () => { selectedDate = new Date(); monthCursor = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1); renderMonth(); });
+document.querySelector("#calendar-today").addEventListener("click", () => {
+  selectedDate = dateFromCartersvilleKey(dateKeyInCartersville(new Date()));
+  monthCursor = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+  renderMonth();
+});
 
 document.querySelectorAll("[data-calendar-filter]").forEach((button) => {
   button.addEventListener("click", () => {
@@ -365,36 +474,117 @@ document.querySelectorAll("[data-calendar-filter]").forEach((button) => {
 savedToggle.addEventListener("click", () => {
   savedOnly = !savedOnly;
   savedToggle.setAttribute("aria-pressed", String(savedOnly));
-  document.querySelectorAll("[data-calendar-filter]").forEach((filter) => filter.setAttribute("aria-pressed", String(filter.dataset.calendarFilter === "all")));
+  document.querySelectorAll("[data-calendar-filter]").forEach((filter) => {
+    filter.setAttribute("aria-pressed", String(filter.dataset.calendarFilter === activeFilter));
+  });
   renderMonth();
 });
 
-studentButton.addEventListener("click", async () => {
-  studentButton.disabled = true;
+function parseCartersvilleDateTime(value) {
+  const match = typeof value === "string" && value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  if (!match) return null;
+  const [, yearText, monthText, dayText, hourText, minuteText] = match;
+  const desired = Date.UTC(Number(yearText), Number(monthText) - 1, Number(dayText), Number(hourText), Number(minuteText));
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  let timestamp = desired;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const parts = Object.fromEntries(formatter.formatToParts(new Date(timestamp))
+      .filter((part) => part.type !== "literal")
+      .map(({ type, value }) => [type, Number(value)]));
+    const represented = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute);
+    timestamp = desired - (represented - timestamp);
+  }
+  const result = new Date(timestamp);
+  const verified = Object.fromEntries(formatter.formatToParts(result)
+    .filter((part) => part.type !== "literal")
+    .map(({ type, value }) => [type, Number(value)]));
+  if (verified.year !== Number(yearText) || verified.month !== Number(monthText) || verified.day !== Number(dayText)
+    || verified.hour !== Number(hourText) || verified.minute !== Number(minuteText)) return null;
+  return result;
+}
+
+function trustedRsvpUrl(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
   try {
-    const response = await fetch("/api/student/demo-login", { method: "POST" });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Demo sign-in is unavailable.");
-    studentSignedIn = true;
-    studentButton.hidden = true;
-    studentLogout.hidden = false;
-    studentForm.hidden = false;
-    studentNote.textContent = "Signed in as a local demo student. This is not a school-verified Microsoft account.";
-    studentNote.classList.add("demo-warning");
-    announce("Demo student session started. Submitted events are labeled school volunteer opportunities.");
-    await fetchEvents();
-  } catch (error) { studentNote.textContent = error.message; studentNote.classList.add("error"); }
-  finally { studentButton.disabled = false; }
+    const url = new URL(value);
+    const trustedHosts = new Set([
+      "cityofcartersville.org",
+      "cartersvillega.myrec.com",
+      "romega.us",
+      "idealist.org",
+      "active.com",
+      "runsignup.com",
+      "eventbrite.com",
+      "signupgenius.com",
+      "forms.office.com",
+    ]);
+    const host = url.hostname.toLowerCase();
+    const hostAllowed = [...trustedHosts].some((trusted) => host === trusted || host.endsWith(`.${trusted}`));
+    if (url.protocol !== "https:" || url.username || url.password || (url.port && url.port !== "443") || !hostAllowed) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+function titleSimilarity(left, right) {
+  const normalize = (value) => value.toLocaleLowerCase().normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const bigrams = (value) => {
+    const compact = normalize(value).replace(/ /g, "");
+    return new Set(Array.from({ length: Math.max(0, compact.length - 1) }, (_, index) => compact.slice(index, index + 2)));
+  };
+  const a = bigrams(left);
+  const b = bigrams(right);
+  if (!a.size || !b.size) return 0;
+  let overlap = 0;
+  a.forEach((value) => { if (b.has(value)) overlap += 1; });
+  return (2 * overlap) / (a.size + b.size);
+}
+
+function dateFromCartersvilleKey(value) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function updateStudentUi() {
+  studentButton.hidden = studentSignedIn;
+  studentLogout.hidden = !studentSignedIn;
+  studentForm.hidden = !studentSignedIn;
+  studentNote.textContent = studentSignedIn
+    ? "Local demo only: no school sign-in is used. Events are saved in this browser and are not shared with other visitors."
+    : "No school credentials are collected. Try the local demo; events are saved only in this browser and are not shared with other visitors.";
+  if (storageWarning) studentNote.textContent += ` ${storageWarning}`;
+  studentNote.classList.toggle("demo-warning", studentSignedIn);
+}
+
+studentButton.addEventListener("click", () => {
+  studentSignedIn = true;
+  writeStoredJson("common-ground-student-demo", true);
+  updateStudentUi();
+  announce("Local student demo started. Events are visible only in this browser.");
+  window.applyCommunityLanguage?.();
+  renderMonth();
 });
 
-studentLogout.addEventListener("click", async () => {
-  await fetch("/api/logout", { method: "POST" });
+studentLogout.addEventListener("click", () => {
   studentSignedIn = false;
-  studentLogout.hidden = true;
-  studentButton.hidden = false;
-  studentForm.hidden = true;
-  studentNote.textContent = "Student event creation is a local demo, not school-verified sign-in. No school credentials are collected.";
-  await fetchEvents();
+  removeStoredValue("common-ground-student-demo");
+  updateStudentUi();
+  announce("You have left the local student demo. Your browser-only events are still saved.");
+  window.applyCommunityLanguage?.();
+  renderMonth();
 });
 
 studentForm.addEventListener("submit", async (event) => {
@@ -405,51 +595,68 @@ studentForm.addEventListener("submit", async (event) => {
   studentStatus.classList.remove("error");
   try {
     const form = new FormData(studentForm);
-    const response = await fetch("/api/events", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: form.get("title"), startsAt: form.get("startsAt"), place: form.get("place"), description: form.get("description"), rsvpUrl: form.get("rsvpUrl") }),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Could not publish the event.");
+    const title = String(form.get("title") || "").trim().slice(0, 100);
+    const startsAt = parseCartersvilleDateTime(form.get("startsAt"));
+    const place = String(form.get("place") || "").trim().slice(0, 180);
+    const description = String(form.get("description") || "").trim().slice(0, 1200);
+    const submittedUrl = String(form.get("rsvpUrl") || "").trim();
+    const rsvpUrl = submittedUrl ? trustedRsvpUrl(submittedUrl) : null;
+    if (submittedUrl && !rsvpUrl) {
+      throw new Error("Use an HTTPS RSVP link from an approved partner, or leave it blank.");
+    }
+    if (title.length < 4 || !startsAt || startsAt <= new Date() || place.length < 5 || wordCount(description) < 10) {
+      throw new Error("Add a title, future Cartersville date and time, specific place, and description of at least 10 words.");
+    }
+    const duplicate = calendarEvents.find((item) => item.status === "scheduled"
+      && new Date(item.startsAt) > new Date()
+      && titleSimilarity(title, item.title) >= 0.68);
+    if (duplicate) throw new Error(`A similar active event is already listed: “${duplicate.title}”.`);
+
+    const item = {
+      id: crypto.randomUUID(),
+      title,
+      category: "volunteer",
+      startsAt: startsAt.toISOString(),
+      place,
+      description,
+      rsvpUrl,
+      source: "Cartersville High School student submission (local demo)",
+      scope: "school",
+      clubId: "cartersville-high-volunteers",
+      status: "scheduled",
+      createdBy: "local-demo",
+      rsvpCount: 0,
+    };
+    localEvents.push(item);
+    writeStoredJson("common-ground-local-events", localEvents);
     studentForm.reset();
     descriptionCount.textContent = "0 / 10 words minimum";
-    studentStatus.textContent = "Volunteer event added to the community calendar.";
     await fetchEvents();
-    selectedDate = new Date(result.event.startsAt);
+    studentStatus.textContent = storageWarning
+      ? "Event added for this visit only because browser storage is unavailable."
+      : "Event added to this browser's calendar; it is not published for other visitors.";
+    selectedDate = dateFromCartersvilleKey(dateKeyInCartersville(item.startsAt));
     monthCursor = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
     renderMonth();
+    window.applyCommunityLanguage?.();
   } catch (error) {
     studentStatus.textContent = error.message;
     studentStatus.classList.add("error");
-  } finally { button.disabled = false; }
+  } finally {
+    button.disabled = false;
+  }
 });
 
 async function changeEventStatus(id, status) {
-  const response = await fetch(`/api/events/${encodeURIComponent(id)}/status`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ status }),
-  });
-  const result = await response.json();
-  if (!response.ok) { announce(result.error || "Could not update the event.", true); return; }
-  announce(status === "done" ? "Event marked as completed." : "Event deleted. Similar event submissions are now allowed.");
+  const item = localEvents.find((event) => event.id === id);
+  if (!studentSignedIn || !item || item.createdBy !== "local-demo" || !["done", "deleted"].includes(status)) {
+    announce("Only events created in this local demo can be managed.", true);
+    return;
+  }
+  item.status = status;
+  writeStoredJson("common-ground-local-events", localEvents);
+  announce(status === "done" ? "Event marked as completed in this browser." : "Event removed from this browser.");
   await fetchEvents();
-}
-
-async function checkStudentSession() {
-  try {
-    const response = await fetch("/api/student/session", { cache: "no-store" });
-    const session = await response.json();
-    if (session.authenticated && session.demoOnly) {
-      studentSignedIn = true;
-      studentButton.hidden = true;
-      studentLogout.hidden = false;
-      studentForm.hidden = false;
-      studentNote.textContent = "Signed in as a local demo student. This is not a school-verified Microsoft account.";
-      studentNote.classList.add("demo-warning");
-    }
-  } catch { /* The public calendar remains readable if the session check is unavailable. */ }
 }
 
 savedToggleLabel.textContent = savedEventIds.size ? `Saved (${savedEventIds.size})` : "Saved events";
@@ -461,5 +668,5 @@ if (["all", "sport", "club", "volunteer", "community", "holiday", "my-clubs"].in
   });
 }
 renderMonth();
-checkStudentSession();
+updateStudentUi();
 fetchEvents();

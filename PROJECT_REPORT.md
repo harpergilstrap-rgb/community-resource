@@ -20,7 +20,7 @@ The volunteer section links to [Cartersville Parks & Recreation's Pine Mountain 
 
 The Mayor page summarizes the [City of Cartersville's published profile for Matt Santini](https://www.cartersvillega.gov/286/Mayor), including his mayoral tenure, education, professional background, cited public-service roles, official email, and office/mailing addresses. It omits unrelated family details and does not invent a direct phone number.
 
-The Clubs & Teams page includes eight local sports, community, and school-volunteer listings. Every English description is exactly 50 words. The City's [basketball](https://www.cartersvillega.gov/303/Basketball-2026), [baseball](https://www.cartersvillega.gov/305/Boys-Baseball-2026), [softball](https://www.cartersvillega.gov/308/Girls-Softball-2026), and [adult programs](https://www.cartersvillega.gov/200/Adult-Programs) pages and individual club links are the primary sources. The basketball page lists 2026 evaluations for November 9 and 12 at 6:00 PM and lists locations as TBD; confirm with the organizer. Other 2026 signup periods shown by the City have closed; future dates are not guessed. Search directories and student demo submissions are not independently verified.
+The Clubs & Teams page includes eight local sports, community, and school-volunteer listings. Every English description is exactly 50 words. The City's [basketball](https://www.cartersvillega.gov/303/Basketball-2026), [baseball](https://www.cartersvillega.gov/305/Boys-Baseball-2026), [softball](https://www.cartersvillega.gov/308/Girls-Softball-2026), and [adult programs](https://www.cartersvillega.gov/200/Adult-Programs) pages and individual club links are the primary sources. The City's November 2026 basketball evaluations have passed. The City lists December 5, 2026 picture day at Maurice Heard Gym, with its schedule still to be released; check the official page for updates. Other 2026 signup periods shown by the City have closed; future dates are not guessed. Search directories and student demo submissions are not independently verified.
 
 ## Asset and rights documentation
 
@@ -42,28 +42,39 @@ The site loads [DM Sans](https://github.com/google/fonts/blob/main/ofl/dmsans/OF
 
 ## Interaction and accessibility
 
-- Calendar controls navigate months, jump to today, filter by sport/club/volunteer/community/holiday/favorite clubs, select a date, and show that day's events.
-- Club favorites and event bookmarks persist in local storage on the visitor's device. Favorite-linked events appear under the My clubs filter. RSVP counts are stored as aggregate counts without attendee names or email addresses.
-- Student event creation runs as an explicitly labeled local demo only. It is not Microsoft authentication, collects no school credentials, is disabled in production, and cannot access the coordinator inbox. A school tenant and application registration are required before real Microsoft sign-in can be enabled.
-- New student events require a future Cartersville-local date and time, a place, and at least ten description words. The server validates these fields, allows only HTTPS RSVP links on a configured partner-host allowlist, and rejects similar active titles. The creator can mark an event done or deleted before a similar title is accepted.
-- Microsoft Translator support is wired through server environment variables. Its language list is fetched from the provider, public text is translated as HTML, and known local names are marked as non-translatable. Without credentials, Spanish, French, and German translate selected interface text, the mayor's biography, and club descriptions; other text remains in English. The language preference is saved in browser storage when available. Message threads, inbox content, and form values are excluded from translation.
+- Calendar controls navigate months, jump to today, filter by sport/club/volunteer/community/holiday/favorite clubs, select a date, and show that day's events. Published events load from `public/community-events.json`; federal holidays are generated in the browser.
+- Club favorites, event bookmarks, local student-demo events, and RSVP counts are stored in the visitor's browser. They are private to that browser and are not shared across visitors or devices. Favorite-linked events appear under the My clubs filter.
+- Student event creation is an explicitly labeled local demo, not school authentication. It collects no school credentials, and submissions are not sent to or published for other visitors. Local events require a future Cartersville date and time, a place, at least ten description words, and an approved HTTPS RSVP host when an external link is supplied. Similar active titles are rejected; the demo creator can mark local events done or deleted.
+- Spanish, French, and German use built-in translations for selected interface text, the mayor's biography, and club descriptions. Full-page provider translation is not used by the static site. The language preference is saved in browser storage.
+- Secure private messages and the coordinator inbox are disabled on GitHub Pages because it cannot provide private server-side storage. The page neither collects nor sends message content.
 - Native buttons, visible focus rings, labeled forms, skip navigation, live status regions, `aria-expanded` and `aria-pressed` states, Escape-dismissable mobile menus, descriptive image text, and reduced-motion handling support keyboard and assistive-technology use. A shared top utility bar places language selection first and offers persistent larger-text, high-contrast, underline-link, and reduce-motion preferences.
 
-Visible supporting text, labels, and controls use a 12px minimum, with display text larger. Representative WCAG contrast ratios calculated from the interface colors are 12.74:1 for primary text on the page background, 4.68:1 for muted text on that background, 5.41:1 for coral text on paper, 4.82:1 for coral on the blue section, 8.82:1 for dark green on lime, and 7.76:1 for white on green. The keyboard focus indicator includes a dark outer ring with 10.99:1 contrast against the page background. These calculations are targeted checks, not a full WCAG conformance audit.
+Visible supporting text, labels, and controls use a 12px minimum, with display text larger. Representative WCAG contrast ratios calculated from the current interface colors are 12.45:1 for primary text on the page background, 5.92:1 for muted text on that background, 5.49:1 for coral text on paper, 5.10:1 for coral on the blue section, 8.82:1 for dark green on lime, and 7.76:1 for white on green. The keyboard focus indicator includes a dark outer ring with 11.15:1 contrast against the page background. These calculations are targeted checks, not a full WCAG conformance audit.
 
 ## Implementation
 
-The site is served by Node.js built-in HTTP modules; no package dependencies are required. The server provides JSON APIs for community events, demo-student submissions, RSVP counts, translation, and the private coordinator inbox. Data is written atomically to files outside the public directory with owner-only permissions. Same-origin checks, request limits, an RSVP host allowlist, a content security policy, and an authenticated `HttpOnly` admin session reduce avoidable exposure.
+GitHub Pages publishes the `public/` directory through `.github/workflows/pages.yml`. The browser UI uses static files and client-side JavaScript; it does not call server APIs. `public/community-events.json` holds the published event feed. Interactive preferences, bookmarks, favorites, local demo events, and RSVP counts use browser storage. The former Node server remains available for local preview, but its legacy API routes are not wired to the site UI or included in the Pages deployment.
 
 The home page uses responsive CSS media queries at 850px, 650px, 390px, and 360px; the Mayor and Clubs pages use a shared responsive subpage stylesheet. Resource cards, navigation, calendar controls, source links, and form patterns share the same type scale, spacing, focus treatment, and color tokens across all three pages.
 
+## FBLA Website Design 2026–2027 alignment
+
+The review follows the [official Website Design guideline and rating sheet](https://connect.fbla.org/headquarters/files/High%20School%20Competitive%20Events%20Resources/Individual%20Guidelines/Presentation%20Events/Website-Design.pdf). The table maps its published criteria to evidence in this project without claiming a score.
+
+| Criterion | Project evidence | Review status |
+| --- | --- | --- |
+| Planning and development | Audience, task flow, design rationale, source choices, and proposed success measures are documented above. | Documented |
+| Content and relevance | The resource directory, local events, volunteer links, mayor profile, and clubs address the community-resource topic; sources and image rights are recorded. | Implemented; event feed requires manual updates |
+| Design and user experience | Shared type and color system, responsive layouts, consistent navigation, labeled controls, contrast checks, keyboard focus, and reduced-motion support. | Implemented; visual device check pending |
+| Functionality and compatibility | GitHub Pages deploys `public/`; relative paths and browser-only feature flows are covered by Node tests. | Static and simulated interaction checks pass; desktop/tablet/mobile browser validation remains |
+| Interactivity and consistency | Calendar filters, bookmarks, favorites, local RSVP/demo flows, language selection, and accessibility controls use consistent page patterns. | Covered by automated tests; real-browser checks remain |
+| Metrics and industry language | Proposed task-success targets and standard LCP, INP, and CLS thresholds are listed below. | Targets documented; production measurements not collected |
+
 ## Verification
 
-Playwright with headless Chromium checked the updated home, Mayor, and Clubs pages at 1440×900 desktop, 768×1024 tablet, 390×844 mobile, and 320×740 narrow mobile. The tested viewports had no horizontal overflow, and the visible-text audit found no text below 12px. Browser checks verified the official Mayor contact link, all eight 50-word descriptions, favorite-club navigation to the matching calendar event, persisted event bookmarks, published basketball evaluation details, and student demo sign-in. No uncaught browser errors were observed in these paths.
+The Node built-in test suite exercises home and subpage navigation, featured-event loading, calendar month/category/My clubs/holiday filters, bookmarks, unique browser-only RSVPs, local event validation/duplicate handling/management, all-day event dates, club filters/favorites/bookmarks, language selection, accessibility preferences, static links and event data, and local preview asset serving. All 14 tests passed in the latest run. Browser storage and event actions are local to the visitor's device. No browser executable was available for screenshot-based checks of the updated layout; viewport and assistive-technology compatibility should be rechecked in browsers before judging or release.
 
-The event API was also exercised with a temporary database: it rejected unauthenticated submissions, descriptions shorter than ten words, unapproved RSVP hosts, and duplicate active titles; it allowed a replacement after completion; and it did not persist RSVP identity fields. The private inbox message/reply flow was tested separately with a disposable admin password and temporary storage.
-
-These checks emulate viewport classes in Chromium; they do not prove compatibility on every operating system, browser engine, screen reader, or physical device. No production analytics or Core Web Vitals telemetry is configured.
+The static event feed is not automatically synchronized with organizer calendars. The homepage hides expired featured events while older dates remain available in the calendar. A point-in-time probe of 41 external HTTPS content URLs returned HTTP 200 or 206; those destinations can change. No production analytics or Core Web Vitals telemetry is configured.
 
 ## Success indicators
 
@@ -72,13 +83,13 @@ Targets below are proposed acceptance goals, not live-site measurements.
 | Indicator | Target | Measurement method |
 | --- | --- | --- |
 | Responsive layout | Zero horizontal overflow at 320px, 390px, 768px, and 1440px | Automated browser viewport checks |
-| Event submission quality | 100% of accepted submissions include valid time, place, 10+ words, and safe RSVP handling | API validation tests |
-| Duplicate prevention | 100% of similar active event submissions are blocked until completion/deletion | Automated conflict test |
+| Event submission quality | 100% of accepted local demo events include valid time, place, 10+ words, and safe RSVP handling | Client-side validation tests; events remain on-device |
+| Duplicate prevention | Similar active local demo event titles are blocked until completion/deletion | Browser-state validation test |
 | Calendar task success | At least 4 of 5 moderated participants find an event and open its host page within 60 seconds | Usability task observation |
 | Resource discovery | At least 4 of 5 participants find a relevant local starting point within 60 seconds | Usability task observation |
 | Browser runtime | Zero uncaught JavaScript errors in the supported interaction paths | Playwright console/page-error checks |
 | Core Web Vitals | At the 75th percentile: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 | Measure after deployment with real-user monitoring or PageSpeed Insights; not currently measured |
-| Translation coverage | All provider-supported language options translate public interface content after credentials are configured | Per-language smoke tests; private messages must remain excluded |
+| Translation coverage | Built-in Spanish, French, and German translations cover selected public interface text | Per-language smoke tests; no provider credentials or private-message translation |
 
 ## Local run
 
@@ -86,4 +97,4 @@ Targets below are proposed acceptance goals, not live-site measurements.
 node server.js
 ```
 
-Open `http://localhost:4173`. Set a unique `ADMIN_PASSWORD` of at least 16 characters to enable private messages. For production, use HTTPS and set `NODE_ENV=production` and `PUBLIC_ORIGIN`. Configure `TRANSLATOR_KEY` and `TRANSLATOR_REGION` to enable provider-backed language selection. Student Microsoft login must remain disabled until a real Cartersville City Schools identity integration is supplied.
+Open `http://localhost:4173`. The browser UI uses the same static feed and browser-only state as GitHub Pages. Private messaging and the coordinator inbox are unavailable in the static deployment.

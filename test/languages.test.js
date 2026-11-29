@@ -5,9 +5,23 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 test("built-in translations cover controls and preserve names and unmatched sentences", () => {
-  const select = { addEventListener() {} };
-  const document = { querySelector(selector) { return selector === "#page-language" ? select : {}; } };
-  const context = vm.createContext({ document, window: {}, fetch: () => new Promise(() => {}) });
+  const select = {
+    options: [{ value: "en", textContent: "English" }],
+    addEventListener() {},
+    append(option) { this.options.push(option); },
+  };
+  const status = { textContent: "", classList: { add() {}, remove() {}, toggle() {} } };
+  const document = {
+    querySelector(selector) { return selector === "#page-language" ? select : status; },
+    createElement() { return {}; },
+  };
+  const context = vm.createContext({
+    document,
+    window: {},
+    fetch: () => new Promise(() => {}),
+    localStorage: { getItem() { return null; }, setItem() {} },
+    console,
+  });
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../public/clubs-data.js"), "utf8"), context);
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../public/languages.js"), "utf8"), context);
   const translate = (language, text) => context.localTranslate(language, text);
@@ -18,9 +32,24 @@ test("built-in translations cover controls and preserve names and unmatched sent
   assert.equal(biographyParagraphs.length, 4);
 
   for (const language of ["es", "fr", "de"]) {
-    for (const text of ["Translate page", "Accessibility settings", "Larger text", "High contrast", "Underline links", "Reduce motion", "Reset settings", "Selected date", "Bookmark"]) {
+    for (const text of ["Translate page", "Accessibility settings", "Larger text", "High contrast", "Underline links", "Reduce motion", "Reset settings", "Selected date", "Bookmark", "Messaging status", "Messages & privacy", "Private messages unavailable", "Time not published"]) {
       assert.notEqual(translate(language, text), text, `${language}: ${text}`);
     }
+    assert.notEqual(
+      translate(language, "This page does not collect, send, or store messages or personal information."),
+      "This page does not collect, send, or store messages or personal information.",
+      `${language}: static messaging notice`,
+    );
+    assert.notEqual(
+      translate(language, "No upcoming city events are listed right now. Check the City's official calendars for current dates."),
+      "No upcoming city events are listed right now. Check the City's official calendars for current dates.",
+      `${language}: empty featured events state`,
+    );
+    assert.notEqual(
+      translate(language, "Each listing includes a 50-word description and a relevant official or demo link. Signup windows change; check the host's current page before registering."),
+      "Each listing includes a 50-word description and a relevant official or demo link. Signup windows change; check the host's current page before registering.",
+      `${language}: clubs-page introduction`,
+    );
     assert.match(translate(language, "Mayor Matt Santini"), /Matt Santini/);
     assert.match(translate(language, "Clubs and teams around Cartersville"), /Cartersville/);
     const hero = "Find a local program, discover what's happening downtown, or get connected to support in Cartersville.";
@@ -40,8 +69,6 @@ test("built-in translations cover controls and preserve names and unmatched sent
       assert.notEqual(translate(language, paragraph), paragraph, `${language}: mayor biography`);
     }
     assert.match(translate(language, biographyParagraphs[0]), /Matt Santini.*Cartersville/);
-    const privacy = "Your message is stored on the site server. Only the authenticated coordinator can view and reply to it. Replies appear in your private thread; there are no email alerts.";
-    assert.notEqual(translate(language, privacy), privacy);
     for (const text of [
       "Planning Commission Meeting",
       "5:30 PM Eastern · Cartersville, GA 30120; confirm venue on official page. Check the official page for attendance details.",
@@ -70,6 +97,7 @@ test("built-in translations cover controls and preserve names and unmatched sent
 test("saved language translates new club content and switching to English restores it", async () => {
   const saved = new Map([["common-ground-page-language", "es"]]);
   const listeners = {};
+  let fetchCalls = 0;
   const select = {
     options: [{ value: "en", textContent: "English" }],
     value: "en",
@@ -96,7 +124,7 @@ test("saved language translates new club content and switching to English restor
       getItem(key) { return saved.get(key) ?? null; },
       setItem(key, value) { saved.set(key, value); },
     },
-    fetch: async () => ({ json: async () => ({ configured: false }) }),
+    fetch: async () => { fetchCalls += 1; return { json: async () => ({ configured: false }) }; },
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../public/clubs-data.js"), "utf8"), context);
   const club = context.window.communityClubs[0];
@@ -113,6 +141,8 @@ test("saved language translates new club content and switching to English restor
   const empty = addNode("Nothing listed for this day yet.");
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../public/languages.js"), "utf8"), context);
   await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(fetchCalls, 0);
+  assert.deepEqual(select.options.map((option) => option.value), ["en", "es", "fr", "de"]);
   assert.equal(document.documentElement.lang, "es");
   assert.notEqual(description.nodeValue, club.description);
   assert.equal(linkText.nodeValue, "Rome · oportunidades actuales ↗");

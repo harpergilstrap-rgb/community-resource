@@ -4,12 +4,12 @@ window.communityClubs = [
     category: "sports",
     title: "Youth basketball",
     group: "Cartersville Parks & Recreation",
-    description: "Cartersville Parks & Recreation offers youth basketball for ages five through seventeen, with age divisions, registration, player evaluations, coaches, safety, and clear game schedules. The 2026 season's registration has closed; future dates appear online. Check age cutoffs, fees, required documents, evaluation dates, and gym locations with the department before attending.",
+    description: "Cartersville Parks & Recreation offers youth basketball for ages five through seventeen, with age divisions, registration, player evaluations, coaches, safety, and game schedules. Registration for the 2026 season is closed, and November evaluations have passed. Check the program page for next-season dates, age cutoffs, fees, documents, and locations before registering.",
     signup: "https://cartersvillega.myrec.com/info/activities/default.aspx?type=activities",
     source: "https://www.cartersvillega.gov/303/Basketball-2026",
     sourceLabel: "2026 basketball details",
     calendar: "https://www.cartersvillega.gov/303/Basketball-2026",
-    status: "2026 registration closed. Evaluation dates are listed below; next-season signup dates are not posted yet."
+    status: "2026 registration and November evaluations have ended; next-season dates are not posted yet."
   },
   {
     id: "boys-baseball",
@@ -65,7 +65,7 @@ window.communityClubs = [
     title: "Rotary Club of Etowah",
     group: "Community service club",
     description: "The Rotary Club of Etowah is a Cartersville-area community service club. The mayor's official biography records charter membership beginning in 2002 and a club presidency in 2003. Prospective members can use Rotary International's club finder to confirm current meeting details, membership contacts, and local service opportunities before arranging a visit.",
-    signup: "https://www.rotary.org/en/get-involved/rotary-clubs",
+    signup: "https://my.rotary.org/en/club-search",
     source: "https://www.cartersvillega.gov/286/Mayor",
     sourceLabel: "City biography mentioning the club",
     calendar: "https://my.rotary.org/en/club-search",
@@ -88,11 +88,11 @@ window.communityClubs = [
     category: "volunteer",
     title: "Cartersville High volunteer opportunities",
     group: "School-only student opportunities",
-    description: "Cartersville High students can suggest school-only volunteer opportunities through the community calendar. The current student creator is an explicitly labeled local demo, not school-account sign-in; it collects no Microsoft credentials and is disabled in production. Favorite this listing to find eligible school volunteer events when official school dates are published.",
-    signup: "/#calendar",
-    source: "/#calendar",
+    description: "Cartersville High students can suggest volunteer events in a local browser demo. It does not verify school identity, collect school credentials, send submissions, or publish events to other visitors. Events remain on this device for demonstration only; confirm official dates and volunteer requirements with the school before participating in person.",
+    signup: "./#calendar",
+    source: "./#calendar",
     sourceLabel: "Student event creator",
-    calendar: "/#calendar",
-    status: "School account verification is not configured; student creation is demo-only."
+    calendar: "./#calendar",
+    status: "This browser demo doesn't verify school accounts; submissions stay on this device."
   }
 ];

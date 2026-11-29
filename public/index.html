@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root{--ink:#000;--muted:#000;--paper:#f6f5ef;--white:#fff;--line:#e2e5dc;--green:#245c4b;--green-dark:#173d32;--lime:#d3e772;--coral:#a9442f;--blue:#dcebed;--body:"DM Sans",sans-serif;--display:"Manrope",sans-serif;--content:1180px;color:var(--ink);background:var(--paper);font-family:var(--body);font-synthesis:none;text-rendering:optimizeLegibility}
+    :root{--ink:#203329;--muted:#52635b;--paper:#f6f7f2;--white:#fff;--line:#dce4dc;--green:#245c4b;--green-dark:#173d32;--lime:#d3e772;--coral:#a9442f;--blue:#e8f0ef;--body:"DM Sans",sans-serif;--display:"Manrope",sans-serif;--content:1180px;color:var(--ink);background:var(--paper);font-family:var(--body);font-synthesis:none;text-rendering:optimizeLegibility}
     *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}body{min-width:320px;margin:0}button,input,textarea{font:inherit}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:3px}.wrap{width:min(var(--content),calc(100% - 48px));margin-inline:auto}.skip{position:absolute;z-index:20;top:8px;left:8px;padding:10px 14px;transform:translateY(-160%);background:#fff}.skip:focus{transform:translateY(0)}
     .site-header{position:relative;z-index:5;background:var(--paper)}.header-inner{display:flex;align-items:center;justify-content:space-between;min-height:78px;gap:26px}.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;flex:0 0 auto}.brand-mark{display:grid;width:36px;aspect-ratio:1;place-items:center;border-radius:50% 50% 50% 10px;color:var(--green-dark);background:var(--lime);font-family:var(--display);font-size:19px;font-weight:800;transform:rotate(-8deg)}.brand-name{font-family:var(--display);font-size:17px;font-weight:800;line-height:1}.brand-place{display:block;margin-top:5px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.main-nav{display:flex;align-items:center;gap:28px}.main-nav a{font-size:12px;font-weight:600;text-decoration:none}.main-nav a:hover{color:var(--green)}.header-action{display:inline-flex;align-items:center;justify-content:center;min-height:41px;padding:0 15px;border:1px solid var(--green);border-radius:3px;color:var(--green-dark);font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap}.header-action:hover{color:white;background:var(--green)}.menu-toggle{display:none}
     .utility-bar{position:relative;z-index:8;border-bottom:1px solid var(--line);background:#fff}.utility-inner{display:flex;align-items:center;justify-content:flex-end;gap:16px;min-height:44px}.language-picker{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:12px;font-weight:700}.language-picker select{min-height:32px;padding:0 9px;border:1px solid #87938c;border-radius:2px;color:var(--ink);background:#fff;font-size:12px}.language-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.accessibility-menu{position:relative}.accessibility-menu summary{display:flex;min-height:32px;align-items:center;padding:0 10px;border:1px solid #87938c;border-radius:2px;color:var(--ink);background:#fff;font-size:12px;font-weight:700;cursor:pointer;list-style:none}.accessibility-menu summary::-webkit-details-marker{display:none}.accessibility-menu summary::after{margin-left:8px;content:"+"}.accessibility-menu[open] summary::after{content:"−"}.accessibility-panel{position:absolute;top:calc(100% + 7px);right:0;z-index:10;width:min(290px,calc(100vw - 36px));padding:14px;border:1px solid #7d8981;border-radius:3px;background:#fff;box-shadow:0 10px 24px rgba(0,0,0,.18)}.accessibility-panel h2{margin:0 0 10px;font-family:var(--display);font-size:16px}.accessibility-panel label{display:flex;align-items:center;gap:9px;padding:8px 0;color:#000;font-size:13px}.accessibility-panel input{width:18px;height:18px;accent-color:var(--green)}.accessibility-reset{min-height:34px;margin-top:8px;padding:0 10px;border:1px solid var(--green);border-radius:2px;color:var(--green-dark);background:#fff;font-size:12px;font-weight:700;cursor:pointer}.utility-status{margin:8px 0 0;color:#000;font-size:11px}
@@ -27,7 +27,7 @@
     .hero-link,.submit-button{font-size:12px}
     @media(max-width:650px){.wrap,.hero-inner{width:min(100% - 36px,var(--content))}.header-inner{min-height:68px;gap:10px}.header-action{min-height:37px;padding-inline:9px;font-size:9px}.menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line);border-radius:3px;color:var(--ink);background:transparent;font-size:18px;cursor:pointer}.main-nav{position:absolute;top:68px;right:0;left:0;display:none;align-items:stretch;gap:0;padding:7px 18px 14px;border-top:1px solid var(--line);background:var(--paper);box-shadow:0 12px 15px rgba(28,48,44,.08)}.main-nav.is-open{display:flex;flex-direction:column}.main-nav a{padding:12px 3px;border-bottom:1px solid var(--line)}.hero{min-height:530px;background-position:58% center}.hero-inner{padding-block:58px}.hero h1{font-size:45px}.hero-copy>p:not(.eyebrow){font-size:12px}.quick-inner{align-items:flex-start;flex-direction:column;gap:11px}.quick-links{gap:6px}.quick-links a{min-height:32px;padding-inline:8px;font-size:9px}.section{padding-block:50px 55px}.section-heading{align-items:flex-start;flex-direction:column;gap:9px}.section-heading h2{font-size:28px}.resource-grid{grid-template-columns:1fr;gap:11px}.card-image{aspect-ratio:2.2}.card-description{min-height:0}.events{padding-block:48px 52px}.connect-inner{grid-template-columns:1fr;gap:23px}.connect-heading h2{font-size:26px}.contact-panel{padding:16px}.footer-inner{align-items:flex-start;flex-direction:column}}
     @media(max-width:390px){.hero h1{font-size:39px}.hero-link{min-height:42px;padding-inline:12px;font-size:10px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.form-bottom{align-items:flex-start;flex-direction:column}.submit-button{align-self:flex-end}}
-    *{letter-spacing:0!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-wrap:break-word}.skip:focus-visible{outline:3px solid var(--lime);outline-offset:2px}.menu-toggle{touch-action:manipulation}.calendar-day,.club-filter,.calendar-filter,.favorite-club,.rsvp-link,.submit-button{touch-action:manipulation}
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-wrap:break-word}.skip:focus-visible{outline:3px solid var(--lime);outline-offset:2px}.menu-toggle{touch-action:manipulation}.calendar-day,.club-filter,.calendar-filter,.favorite-club,.rsvp-link,.submit-button{touch-action:manipulation}
     button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px var(--green-dark)}
     .hero h1{font-size:64px}
     .section-intro{font-size:12px}
@@ -154,7 +154,7 @@
     .calendar-category{font-size:11px}
     .thread-message strong{font-size:11px}
     @media(max-width:650px){.header-action{width:38px;min-height:38px;padding:0;font-size:0}.header-action::after{content:"211";font-size:12px}.header-inner>div{gap:6px!important}.quick-links a{font-size:12px}}
-    .brand-place,.quick-label,.section-intro,.card-description,.event-description,.event-host,.event-host strong,.event-note,.privacy-note,.panel-intro,.field label,.form-small,.form-status,.thread-hint,.thread-message,.footer-note,.footer-links button,.footer-links a,.inbox-note,.inbox-email,.inbox-date,.inbox-empty,.language-status,.language-picker,.calendar-weekdays,.calendar-day:not([aria-pressed="true"]),.calendar-day.outside-month,.calendar-empty,.calendar-category,.calendar-event-meta,.calendar-event-description,.calendar-manage,.calendar-complete,.calendar-status,.student-note,.volunteer-card p:not(.volunteer-city),.volunteer-caveat,.event-finder-heading p:last-child,.event-finder-card p,.calendar-heading p:last-child,.volunteer-heading p:last-child{color:#000!important}
+    .brand-place,.quick-label,.section-intro,.card-description,.event-description,.event-host,.event-host strong,.event-note,.privacy-note,.panel-intro,.field label,.form-small,.form-status,.thread-hint,.thread-message,.footer-note,.footer-links button,.footer-links a,.inbox-note,.inbox-email,.inbox-date,.inbox-empty,.language-status,.language-picker,.calendar-weekdays,.calendar-day:not([aria-pressed="true"]),.calendar-day.outside-month,.calendar-empty,.calendar-category,.calendar-event-meta,.calendar-event-description,.calendar-manage,.calendar-complete,.calendar-status,.student-note,.volunteer-card p:not(.volunteer-city),.volunteer-caveat,.event-finder-heading p:last-child,.event-finder-card p,.calendar-heading p:last-child,.volunteer-heading p:last-child{color:var(--muted)}
     html.large-text{zoom:1.15}html.high-contrast,html.high-contrast body{color:#000;background:#fff}html.high-contrast body *:not(.hero):not(.page-hero){border-color:#000}html.high-contrast a{color:#0033cc!important;text-decoration:underline!important}html.underline-links a{text-decoration:underline!important}html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
     @media(max-width:390px){.hero-location{font-size:12px}.calendar-day{font-size:12px}}
     @media(max-width:360px){.header-action{font-size:0}}
@@ -180,6 +180,279 @@
     html.high-contrast :focus-visible{outline:3px solid #ff0!important;outline-offset:3px}
     html.underline-links a{text-decoration:underline!important;text-decoration-thickness:.12em!important;text-underline-offset:.16em}
     html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+    :root{
+      --ink:#203329;
+      --muted:#52635b;
+      --paper:#f6f7f2;
+      --line:#dce4dc;
+      --green:#245c4b;
+      --green-dark:#173d32;
+      --lime:#d3e772;
+      --coral:#a9442f;
+      --blue:#e8f0ef;
+      --content:1200px;
+      --card-shadow:0 10px 28px rgba(23,61,50,.07);
+      --card-shadow-hover:0 18px 36px rgba(23,61,50,.13);
+    }
+    body{color:var(--ink);font-size:16px;line-height:1.6}
+    a{transition:color .18s ease,text-decoration-color .18s ease}
+    .utility-bar{border-color:var(--line);background:#edf3e8}
+    .utility-inner{min-height:56px}
+    .site-header{border-bottom:1px solid var(--line);background:rgba(255,255,255,.94)}
+    .header-inner{min-height:82px;gap:18px}
+    .brand{gap:12px}
+    .brand-mark{width:42px;border-radius:15px 15px 15px 5px;box-shadow:0 3px 8px rgba(23,61,50,.12)}
+    .brand-name{font-size:19px;letter-spacing:-.035em;font-weight:800}
+    .brand-place{margin-top:6px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.1em}
+    .main-nav{gap:3px}
+    .main-nav a{padding:10px 11px;border-radius:999px;color:var(--muted);font-size:13px;font-weight:700;transition:background .18s ease,color .18s ease}
+    .main-nav a:hover,.main-nav a[aria-current="page"]{color:var(--green-dark);background:#e8efe7}
+    .header-action{min-height:44px;padding-inline:17px;border:0;border-radius:999px;color:#fff;background:var(--green);font-size:13px;font-weight:700;box-shadow:0 5px 12px rgba(36,92,75,.16);transition:background .18s ease,transform .18s ease}
+    .header-action:hover{color:#fff;background:var(--green-dark);transform:translateY(-1px)}
+    .menu-toggle{border-radius:12px;transition:background .18s ease,border-color .18s ease}
+    .menu-toggle:hover{border-color:var(--green);background:#e8efe7}
+    .language-picker{color:var(--ink);font-size:13px}
+    .language-picker select{border-radius:8px;color:var(--ink);font-size:13px}
+    .accessibility-menu summary{border-radius:8px;font-size:13px}
+    .utility-status{font-size:12px}
+    .language-status.is-visible{font-size:12px}
+    .accessibility-panel{border-color:var(--line);border-radius:14px;box-shadow:0 16px 38px rgba(23,61,50,.16)}
+    .hero{min-height:570px;background-position:center 48%}
+    .hero::before{background:linear-gradient(90deg,rgba(13,39,31,.94) 0%,rgba(13,39,31,.78) 48%,rgba(13,39,31,.18) 100%)}
+    .hero-inner{padding-block:86px}
+    .hero-copy{max-width:720px}
+    .hero .eyebrow,.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em}
+    .hero h1{max-width:700px;font-size:clamp(2.8rem,6vw,4.75rem);font-weight:800;letter-spacing:-.045em;line-height:1.04}
+    .hero-copy>p:not(.eyebrow){max-width:560px;color:rgba(255,255,255,.9);font-size:17px;line-height:1.7}
+    .hero-actions{gap:12px}
+    .hero-link{min-height:50px;padding-inline:20px;border-radius:999px;font-size:14px;box-shadow:0 6px 16px rgba(0,0,0,.12);transition:transform .18s ease,background .18s ease}
+    .hero-link:hover{transform:translateY(-2px)}
+    .hero-link.secondary{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.1);backdrop-filter:blur(8px)}
+    .hero-location{font-size:13px}
+    .quick{padding-block:25px;border-block:1px solid #dfe8de;background:#eaf1e8}
+    .quick-inner{gap:24px}
+    .quick-label{color:var(--ink);font-size:14px;font-weight:800}
+    .quick-links{gap:9px}
+    .quick-links a{min-height:40px;padding-inline:14px;border-color:#cddacf;border-radius:999px;color:var(--green-dark);background:#fff;font-size:13px;font-weight:700;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+    .quick-links a:hover{border-color:var(--green);background:#f8fbf6;transform:translateY(-1px)}
+    .section{padding-block:78px 84px}
+    .section-heading{align-items:flex-end;gap:32px;margin-bottom:30px}
+    .section-heading h2,.calendar-heading h2,.volunteer-heading h2,.event-finder-heading h2,.connect-heading h2{font-size:clamp(1.9rem,3.2vw,2.5rem);letter-spacing:-.035em;line-height:1.12}
+    .section-intro{max-width:470px;color:var(--muted);font-size:15px;line-height:1.65}
+    .resource-grid{gap:20px}
+    .resource-card{border-color:var(--line);border-radius:16px;background:#fff;box-shadow:var(--card-shadow);animation:none;transition:transform .2s ease,box-shadow .2s ease}
+    .resource-card:hover{transform:translateY(-5px);box-shadow:var(--card-shadow-hover)}
+    .card-image{aspect-ratio:1.9}
+    .card-image img{transition:transform .45s ease}
+    .category{bottom:14px;left:14px;padding:7px 11px;border-radius:999px;color:var(--green-dark);font-size:12px;font-weight:800}
+    .card-body{padding:20px}
+    .card-title{margin-bottom:9px;font-size:19px;letter-spacing:-.02em;line-height:1.3}
+    .card-description{min-height:0;margin-bottom:18px;color:var(--muted);font-size:14px;line-height:1.65}
+    .card-link{gap:7px;color:var(--green);font-size:14px;font-weight:800;text-underline-offset:4px}
+    .card-link:hover{color:var(--coral)}
+    .events{padding-block:76px 80px;background:linear-gradient(180deg,#e7f0ef 0%,#edf3ee 100%)}
+    .event-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .event-card{padding:21px;border-color:#d5e1dd;border-radius:14px;background:rgba(255,255,255,.92);box-shadow:0 6px 20px rgba(30,65,53,.05)}
+    .event-date{margin-bottom:11px;color:var(--muted);font-size:13px;font-weight:700}
+    .event-date::before{width:8px;height:8px;flex-basis:8px}
+    .event-title{font-size:18px;letter-spacing:-.02em;line-height:1.3}
+    .event-description{min-height:0;color:var(--muted);font-size:14px;line-height:1.6}
+    .event-action{align-items:center;gap:12px;padding-top:13px;border-color:#e3e9e4}
+    .event-host,.event-host strong{color:var(--muted);font-size:12px}
+    .event-host strong{margin-top:2px;color:var(--green-dark);font-weight:700}
+    .rsvp-link{min-height:40px;padding-inline:13px;border-radius:999px;font-size:13px;font-weight:800}
+    .rsvp-link:hover{background:var(--green-dark);transform:translateY(-1px)}
+    .event-note{margin-top:18px;color:var(--muted);font-size:13px;line-height:1.6}
+    .event-finder{padding-block:72px 78px}
+    .event-finder-heading{max-width:760px;margin-bottom:26px}
+    .event-finder-heading h2{margin-bottom:10px}
+    .event-finder-heading p:last-child{color:var(--muted);font-size:15px;line-height:1.65}
+    .event-finder-grid{gap:18px}
+    .event-finder-card{padding:22px;border-color:var(--line);border-radius:15px;background:#fff;box-shadow:var(--card-shadow);transition:transform .2s ease,box-shadow .2s ease}
+    .event-finder-card:hover{transform:translateY(-3px);box-shadow:var(--card-shadow-hover)}
+    .event-kind{margin-bottom:10px;color:var(--coral);font-size:12px;font-weight:800;letter-spacing:.08em}
+    .event-finder-card h3{font-size:18px;letter-spacing:-.015em}
+    .event-finder-card p{color:var(--muted);font-size:14px;line-height:1.65}
+    .event-finder-card a{color:var(--green);font-size:14px;font-weight:800;text-underline-offset:4px}
+    .event-finder-card a:hover{color:var(--coral)}
+    .calendar-section{padding-block:78px 84px;background:#edf2e8}
+    .calendar-heading{margin-bottom:27px}
+    .calendar-heading p:last-child{max-width:680px;color:var(--muted);font-size:15px;line-height:1.65}
+    .calendar-layout{grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:20px}
+    .calendar-tool,.calendar-day-panel,.student-tool{padding:22px;border-color:#d9e2d9;border-radius:16px;background:#fff;box-shadow:var(--card-shadow)}
+    .calendar-toolbar{margin-bottom:17px}
+    .calendar-toolbar h3{font-size:20px;letter-spacing:-.025em}
+    .calendar-icon-button,.calendar-today-button{min-height:40px;min-width:40px;border-color:var(--line);border-radius:9px;color:var(--green-dark);font-size:13px}
+    .calendar-today-button{padding-inline:13px}
+    .calendar-weekdays span{padding-block:9px;color:var(--muted);font-size:12px}
+    .calendar-day{min-height:56px;border-radius:9px;color:var(--ink);font-size:14px;transition:background .15s ease,border-color .15s ease}
+    .calendar-day:hover{border-color:#b9cbb9;background:#f0f5ed}
+    .calendar-day[aria-pressed="true"]{border-color:var(--green-dark);color:#fff;background:var(--green-dark)}
+    .calendar-day.outside-month{color:#68786f}
+    .calendar-toolbar-lower{align-items:flex-start;gap:14px;margin-top:16px;padding-top:15px}
+    .calendar-filters{gap:7px}
+    .calendar-filter,.calendar-saved-toggle{min-height:37px;padding-inline:12px;border-color:var(--line);border-radius:999px;color:var(--muted);font-size:13px;font-weight:700;transition:background .15s ease,color .15s ease,border-color .15s ease}
+    .calendar-filter[aria-pressed="true"],.calendar-saved-toggle[aria-pressed="true"]{border-color:var(--green);color:#fff;background:var(--green)}
+    .calendar-day-panel h3{margin-bottom:16px;font-size:18px}
+    .calendar-empty{color:var(--muted);font-size:14px}
+    .calendar-event-card{padding:15px;border-radius:10px;background:#f4f7f1}
+    .calendar-event-top{gap:12px}
+    .calendar-event-top h4{font-size:15px;letter-spacing:-.01em}
+    .calendar-category{color:var(--muted);font-size:12px;font-weight:700}
+    .calendar-event-meta,.calendar-event-description{color:var(--muted);font-size:13px;line-height:1.6}
+    .calendar-event-actions{gap:8px;margin-top:12px}
+    .calendar-rsvp-link,.calendar-bookmark,.calendar-manage{min-height:36px;padding-inline:12px;border-radius:999px;font-size:12px}
+    .calendar-bookmark[aria-pressed="true"]{color:#8e3b2b}
+    .calendar-manage{font-size:12px}
+    .calendar-complete{font-size:12px}
+    .calendar-status,.student-note{color:var(--muted);font-size:13px}
+    .calendar-opportunities{margin-top:18px;padding-top:17px}
+    .calendar-opportunities h4{margin-bottom:10px;font-size:15px}
+    .calendar-opportunities a{padding-block:8px;color:var(--green);font-size:14px}
+    .student-tool{margin-top:18px}
+    .student-tool h3{margin-bottom:9px;font-size:18px}
+    .panel-intro{color:var(--muted);font-size:14px;line-height:1.6}
+    .volunteer-section{padding-block:78px 84px}
+    .volunteer-heading{max-width:760px}
+    .volunteer-heading p:last-child{color:var(--muted);font-size:15px;line-height:1.65}
+    .volunteer-grid{gap:18px;margin-top:28px}
+    .volunteer-card{padding:22px;border-color:var(--line);border-radius:15px;background:#fff;box-shadow:var(--card-shadow);transition:transform .2s ease,box-shadow .2s ease}
+    .volunteer-card:hover{transform:translateY(-3px);box-shadow:var(--card-shadow-hover)}
+    .volunteer-city{margin-bottom:10px;color:var(--coral);font-size:12px;font-weight:800;letter-spacing:.07em}
+    .volunteer-card h3{margin-bottom:10px;font-size:19px;letter-spacing:-.02em}
+    .volunteer-card p:not(.volunteer-city){color:var(--muted);font-size:14px;line-height:1.65}
+    .volunteer-card a{color:var(--green);font-size:14px;font-weight:800;text-underline-offset:4px}
+    .volunteer-card a:hover{color:var(--coral)}
+    .volunteer-caveat{margin-top:18px;color:var(--muted);font-size:13px;line-height:1.6}
+    .connect{width:min(var(--content),calc(100% - 48px));margin-block:28px 72px;padding:clamp(28px,5vw,58px);border:1px solid #254d40;border-radius:22px;color:#fff;background:linear-gradient(135deg,#173d32 0%,#245c4b 100%);box-shadow:0 18px 42px rgba(23,61,50,.17)}
+    .connect-inner{gap:clamp(28px,5vw,64px)}
+    .connect-heading h2{max-width:480px;color:#fff}
+    .connect-heading .eyebrow{color:var(--lime)}
+    .connect-heading>p:not(.eyebrow){max-width:440px;color:rgba(255,255,255,.86);font-size:15px;line-height:1.7}
+    .privacy-note{max-width:440px;border-color:rgba(255,255,255,.25);color:rgba(255,255,255,.82);font-size:13px;line-height:1.6}
+    .privacy-mark{border-color:var(--lime)}
+    .contact-panel{padding:26px;border-color:rgba(255,255,255,.4);border-radius:16px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.12)}
+    .contact-panel h3{margin-bottom:8px;font-size:20px;letter-spacing:-.02em}
+    .panel-intro{margin-bottom:20px}
+    .form-grid{gap:14px}
+    .field{gap:7px}
+    .field label{color:var(--ink);font-size:13px;font-weight:700}
+    .field input,.field textarea,.thread-reply-form textarea,.inbox-reply textarea{border-color:#cbd6cc;border-radius:9px;color:var(--ink);font-size:14px;transition:border-color .15s ease,box-shadow .15s ease}
+    .field input{min-height:46px;padding-inline:12px}
+    .field textarea{min-height:112px;padding:12px}
+    .field input:focus,.field textarea:focus,.thread-reply-form textarea:focus,.inbox-reply textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(36,92,75,.12)}
+    .form-bottom{gap:16px;margin-top:16px}
+    .form-small{max-width:320px;color:var(--muted);font-size:12px;line-height:1.55}
+    .submit-button{min-height:44px;padding-inline:18px;border-radius:999px;font-size:14px;font-weight:800;box-shadow:0 5px 12px rgba(23,61,50,.14);transition:background .18s ease,transform .18s ease}
+    .submit-button:hover{background:var(--green-dark);transform:translateY(-1px)}
+    .form-status{color:var(--green-dark);font-size:13px}
+    .thread-panel{margin-top:20px;padding-top:17px}
+    .thread-panel h4{margin-bottom:12px;font-size:16px}
+    .thread-messages{gap:9px}
+    .thread-message{padding:11px 13px;border-radius:10px;color:var(--ink);font-size:13px;line-height:1.6}
+    .thread-message strong{font-size:12px}
+    .thread-reply-form{gap:9px}
+    .thread-reply-form textarea{min-height:64px;padding:11px}
+    .thread-reply-form button,.inbox-reply button{min-height:42px;padding-inline:15px;border-radius:999px;font-size:13px}
+    .thread-hint{margin-top:9px;color:var(--muted);font-size:12px;line-height:1.55}
+    .section#sources{margin-block:0 52px;padding:36px 40px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--card-shadow)}
+    #sources h2,#sources h3{font-family:var(--display);letter-spacing:-.025em}
+    #sources h2{margin-bottom:12px;font-size:27px}
+    #sources h3{margin-top:28px;margin-bottom:8px;font-size:19px}
+    #sources p,#sources li{color:var(--muted);font-size:14px;line-height:1.7}
+    #sources ul{padding-left:22px}
+    #sources li{padding-left:3px;margin-block:6px}
+    #sources a{color:var(--green);font-weight:700;text-decoration-thickness:1px;text-underline-offset:3px}
+    #sources a:hover{color:var(--coral)}
+    .site-footer{padding-block:24px;background:#e8eee8}
+    .footer-inner{gap:24px}
+    .footer-note{max-width:600px;color:var(--muted);font-size:13px;line-height:1.6}
+    .footer-links{flex-wrap:wrap;justify-content:flex-end;gap:10px 18px}
+    .footer-links button,.footer-links a{color:var(--green-dark);font-size:13px;font-weight:800}
+    .footer-links button:hover,.footer-links a:hover{color:var(--coral)}
+    dialog,.rsvp-dialog{border-color:var(--line);border-radius:18px}
+    .dialog-inner,.rsvp-dialog-inner{padding:26px}
+    .dialog-head h2,.rsvp-dialog-header h2{font-size:22px;letter-spacing:-.025em}
+    .rsvp-dialog-header p{font-size:14px}
+    .dialog-close{width:40px;height:40px;border-radius:10px}
+    .inbox-note,.coordinator-explainer{color:var(--muted);font-size:13px;line-height:1.6}
+    .inbox-list{gap:12px}
+    .inbox-item{padding:15px;border-color:var(--line);border-radius:12px}
+    .inbox-item h3{font-size:15px}
+    .inbox-email,.inbox-date{color:var(--muted);font-size:12px}
+    .calendar-section,.events,.volunteer-section,.connect,.event-finder,.section{scroll-margin-top:24px}
+    @media(min-width:761px) and (max-width:850px){
+      .calendar-layout{grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr)}
+      .event-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .event-finder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .event-finder-card:last-child{grid-column:1/-1}
+    }
+    @media(max-width:850px){
+      .main-nav{gap:4px}
+      .main-nav a{padding:11px 12px}
+      .event-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .event-finder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .event-finder-card:last-child{grid-column:1/-1}
+    }
+    @media(max-width:760px){
+      .calendar-layout{grid-template-columns:1fr}
+    }
+    @media(max-width:650px){
+      .header-inner{min-height:72px}
+      .header-action{width:40px;min-height:40px;padding:0;font-size:0}
+      .header-action::after{font-size:12px}
+      .hero{min-height:500px;background-position:60% center}
+      .hero-inner{padding-block:62px}
+      .hero h1{font-size:clamp(2.6rem,9vw,3.2rem)}
+      .hero-copy>p:not(.eyebrow){font-size:16px}
+      .quick-inner{gap:13px}
+      .quick-links{gap:8px}
+      .quick-links a{min-height:38px;padding-inline:12px}
+      .section{padding-block:58px 62px}
+      .section-heading{gap:12px;margin-bottom:23px}
+      .section-heading h2,.calendar-heading h2,.volunteer-heading h2,.event-finder-heading h2,.connect-heading h2{font-size:clamp(1.75rem,7vw,2.15rem)}
+      .section-intro{font-size:14px}
+      .resource-grid,.event-list,.event-finder-grid{grid-template-columns:1fr}
+      .event-finder-card:last-child{grid-column:auto}
+      .events{padding-block:56px 60px}
+      .event-finder{padding-block:55px 60px}
+      .calendar-section,.volunteer-section{padding-block:58px 62px}
+      .calendar-tool,.calendar-day-panel,.student-tool{padding:16px}
+      .calendar-toolbar-lower{align-items:flex-start;flex-direction:column}
+      .calendar-saved-toggle{align-self:flex-end}
+      .volunteer-grid{grid-template-columns:1fr;gap:14px}
+      .connect{width:min(var(--content),calc(100% - 36px));margin-block:18px 48px;padding:26px 20px;border-radius:18px}
+      .connect-inner{grid-template-columns:1fr;gap:22px}
+      .connect-heading h2{max-width:unset}
+      .contact-panel{padding:20px}
+      .footer-inner{align-items:flex-start}
+      .footer-links{justify-content:flex-start}
+      .section#sources{margin-bottom:36px;padding:26px 22px;border-radius:14px}
+      .dialog-inner,.rsvp-dialog-inner{padding:20px}
+    }
+    @media(max-width:390px){
+      .brand-name{font-size:17px}
+      .hero h1{font-size:2.55rem}
+      .hero-actions{align-items:stretch;flex-direction:column;max-width:260px}
+      .hero-link{justify-content:center}
+      .form-grid{grid-template-columns:1fr}
+      .field.full{grid-column:auto}
+      .form-bottom{align-items:flex-start;flex-direction:column}
+      .submit-button{align-self:flex-end}
+    }
+    @media(max-width:360px){
+      .header-action{width:36px;min-height:36px}
+      .header-inner>div{gap:5px}
+      .calendar-toolbar{align-items:flex-start;flex-direction:column}
+      .calendar-toolbar-actions{align-self:flex-end}
+      .calendar-day{min-height:43px}
+      .calendar-filter,.calendar-saved-toggle{padding-inline:8px;font-size:12px}
+    }
+    html.high-contrast .hero,html.high-contrast .page-hero{background-image:none!important}
+    html.high-contrast .connect{color:#fff!important;border-color:#fff!important;background-color:#000!important;background-image:none!important}
+    html.high-contrast .connect .connect-heading,html.high-contrast .connect .connect-heading *{color:#fff!important;background-color:transparent!important}
+    html.high-contrast .connect .contact-panel,html.high-contrast .connect .contact-panel *{color:#000!important;background-color:#fff!important;border-color:#000!important}
+    html.high-contrast .connect .privacy-mark{background-color:transparent!important;border-color:#fff!important}
   </style>
 </head>
 <body>
@@ -187,8 +460,8 @@
   <div class="utility-bar"><div class="wrap utility-inner"><label class="language-picker" for="page-language">Translate page<select id="page-language" disabled aria-describedby="language-status"><option value="en">English</option></select></label><p class="language-status" id="language-status" role="status" aria-live="polite">Loading translation options...</p><details class="accessibility-menu"><summary>Accessibility</summary><div class="accessibility-panel"><h2>Accessibility settings</h2><label><input type="checkbox" data-accessibility="large-text"> Larger text</label><label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label><label><input type="checkbox" data-accessibility="underline-links"> Underline links</label><label><input type="checkbox" data-accessibility="reduce-motion"> Reduce motion</label><button class="accessibility-reset" type="button" data-accessibility-reset>Reset settings</button><p class="utility-status" data-accessibility-status role="status" aria-live="polite"></p></div></details></div></div>
   <header class="site-header"><div class="wrap header-inner">
     <a class="brand" href="#top" aria-label="Common Ground, Cartersville home"><span class="brand-mark" aria-hidden="true">c</span><span><span class="brand-name">common ground</span><span class="brand-place">Cartersville, Georgia · 30120</span></span></a>
-    <nav class="main-nav" id="main-nav" aria-label="Main navigation"><a href="#directory">Local resources</a><a href="#calendar">Calendar</a><a href="#volunteer">Volunteer</a><a href="./clubs.html">Clubs & teams</a><a href="./mayor.html">Mayor</a><a href="#connect">Ask a question</a></nav>
-    <div style="display:flex;align-items:center;gap:8px"><a class="header-action" href="https://www.211.org/" target="_blank" rel="noopener noreferrer" aria-label="Call 211 or visit 211.org for help">Need help now</a><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">+</button></div>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation"><a href="#directory">Local resources</a><a href="#calendar">Calendar</a><a href="#volunteer">Volunteer</a><a href="./clubs.html">Clubs & teams</a><a href="./mayor.html">Mayor</a><a href="#connect">Messaging status</a></nav>
+    <div style="display:flex;align-items:center;gap:8px"><a class="header-action" href="https://www.211.org/" target="_blank" rel="noopener noreferrer" aria-label="Visit 211.org for local help resources">Need help now</a><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">+</button></div>
   </div></header>
   <main id="main" tabindex="-1">
     <section class="hero" id="top" aria-labelledby="hero-title"><div class="hero-inner"><div class="hero-copy">
@@ -196,7 +469,7 @@
       <div class="hero-actions"><a class="hero-link" href="#directory">Explore local resources <span aria-hidden="true">&nbsp;↓</span></a><a class="hero-link secondary" href="#events">See upcoming events</a></div>
       <p class="hero-location"><span class="pin" aria-hidden="true"></span><span>Made for <strong>Cartersville, GA 30120</strong> and the neighbors around it.</span></p>
     </div></div></section>
-    <section class="quick" aria-label="Popular local resources"><div class="wrap quick-inner"><p class="quick-label">Start with what you need</p><div class="quick-links"><a href="#directory">Parks & programs</a><a href="#events">Community events</a><a href="https://www.211.org/" target="_blank" rel="noopener noreferrer">Everyday support ↗</a><a href="#connect">Ask a neighbor</a></div></div></section>
+    <section class="quick" aria-label="Popular local resources"><div class="wrap quick-inner"><p class="quick-label">Start with what you need</p><div class="quick-links"><a href="#directory">Parks & programs</a><a href="#events">Community events</a><a href="https://www.211.org/" target="_blank" rel="noopener noreferrer">Everyday support ↗</a><a href="#connect">Messaging status</a></div></div></section>
     <section class="section wrap" id="directory" aria-labelledby="directory-title"><div class="section-heading"><div><p class="eyebrow">Local places to begin</p><h2 id="directory-title">A little help goes a long way.</h2></div><p class="section-intro">Verified starting points for programs, recreation, community gatherings, and essential support in and around town.</p></div>
       <div class="resource-grid">
         <article class="resource-card" style="animation-delay:0ms"><div class="card-image"><img src="images/dellinger-park.jpg" alt="Lake and fountain at Dellinger Park" loading="lazy"><span class="category">Parks & recreation</span></div><div class="card-body"><h3 class="card-title">Parks & Recreation</h3><p class="card-description">Find parks, programs, athletic schedules, and ways to get active around Cartersville.</p><a class="card-link" href="https://www.cityofcartersville.org/173/Parks-Recreation" target="_blank" rel="noopener noreferrer">Explore city programs <span aria-hidden="true">↗</span></a></div></article>
@@ -215,13 +488,13 @@
         <div class="calendar-tool">
           <div class="calendar-toolbar"><h3 id="calendar-month-title" aria-live="polite">Loading calendar...</h3><div class="calendar-toolbar-actions"><button class="calendar-icon-button" id="calendar-prev" type="button" aria-label="Previous month">←</button><button class="calendar-today-button" id="calendar-today" type="button">Today</button><button class="calendar-icon-button" id="calendar-next" type="button" aria-label="Next month">→</button></div></div>
           <div class="calendar-grid" id="calendar-grid" role="group" aria-label="Community calendar dates"></div>
-          <div class="calendar-toolbar-lower"><div class="calendar-filters" aria-label="Filter calendar events"><button class="calendar-filter" type="button" data-calendar-filter="all" aria-pressed="true">All</button><button class="calendar-filter" type="button" data-calendar-filter="sport" aria-pressed="false">Sports</button><button class="calendar-filter" type="button" data-calendar-filter="club" aria-pressed="false">Clubs</button><button class="calendar-filter" type="button" data-calendar-filter="volunteer" aria-pressed="false">Volunteering</button><button class="calendar-filter" type="button" data-calendar-filter="community" aria-pressed="false">Community</button><button class="calendar-filter" type="button" data-calendar-filter="holiday" aria-pressed="false">Work holidays</button><button class="calendar-filter" type="button" data-calendar-filter="my-clubs" aria-pressed="false">My clubs</button></div><button class="calendar-saved-toggle" id="calendar-saved-toggle" type="button" aria-pressed="false"><span id="calendar-saved-label">Saved events</span></button></div>
+          <div class="calendar-toolbar-lower"><div class="calendar-filters" role="group" aria-label="Filter calendar events"><button class="calendar-filter" type="button" data-calendar-filter="all" aria-pressed="true">All</button><button class="calendar-filter" type="button" data-calendar-filter="sport" aria-pressed="false">Sports</button><button class="calendar-filter" type="button" data-calendar-filter="club" aria-pressed="false">Clubs</button><button class="calendar-filter" type="button" data-calendar-filter="volunteer" aria-pressed="false">Volunteering</button><button class="calendar-filter" type="button" data-calendar-filter="community" aria-pressed="false">Community</button><button class="calendar-filter" type="button" data-calendar-filter="holiday" aria-pressed="false">Work holidays</button><button class="calendar-filter" type="button" data-calendar-filter="my-clubs" aria-pressed="false">My clubs</button></div><button class="calendar-saved-toggle" id="calendar-saved-toggle" type="button" aria-pressed="false"><span id="calendar-saved-label">Saved events</span></button></div>
           <p class="calendar-status" id="calendar-status" role="status" aria-live="polite"></p>
         </div>
         <aside>
           <section class="calendar-day-panel" aria-labelledby="calendar-day-title"><h3 id="calendar-day-title">Selected date</h3><div class="calendar-day-events" id="calendar-day-events" aria-live="polite"></div><div class="calendar-opportunities"><h4>Year-round volunteer listings</h4><a href="https://www.cityofcartersville.org/300/Volunteer-Opportunities" target="_blank" rel="noopener noreferrer">Cartersville · Pine Mountain ↗</a><a href="https://www.idealist.org/en/volunteer?location=Rome%2C%20GA%2C%20USA" target="_blank" rel="noopener noreferrer">Rome · current opportunities ↗</a><a href="https://www.idealist.org/en/volunteer?location=Emerson%2C%20GA%2C%20USA" target="_blank" rel="noopener noreferrer">Emerson · nearby listings ↗</a></div></section>
-          <section class="student-tool" aria-labelledby="student-tool-title"><h3 id="student-tool-title">Cartersville High volunteers</h3><p class="panel-intro">Suggest a school volunteering event for the calendar. Student access here is a local demo, not school-verified Microsoft sign-in.</p><button class="submit-button" id="student-demo-login" type="button">Try student event creator</button><button class="calendar-manage" id="student-demo-logout" type="button" hidden>Sign out of demo</button><p class="student-note" id="student-note" role="status" aria-live="polite">No school credentials are collected. Production event creation stays disabled until real school sign-in is configured.</p>
-            <form id="student-event-form" hidden><div class="field"><label for="student-title">Volunteer event title</label><input id="student-title" name="title" maxlength="100" required></div><div class="field"><label for="student-starts-at">Date and start time (Georgia local time)</label><input id="student-starts-at" name="startsAt" type="datetime-local" required></div><div class="field"><label for="student-place">Specific place</label><input id="student-place" name="place" maxlength="180" placeholder="Building, room, street, city" required></div><div class="field"><label for="student-description">Event description (10 words minimum)</label><textarea id="student-description" name="description" maxlength="1200" required></textarea><p class="form-small" id="description-count" aria-live="polite">0 / 10 words minimum</p></div><div class="field"><label for="student-rsvp-url">Approved RSVP link (optional)</label><input id="student-rsvp-url" name="rsvpUrl" type="url" placeholder="https://..." autocomplete="url"><p class="form-small">Leave blank to use this site's RSVP counter. External links must use an approved HTTPS partner domain.</p></div><div class="form-bottom"><p class="form-small">Similar active events are blocked until the earlier event is completed or deleted.</p><button class="submit-button" type="submit">Add volunteer event</button></div><p class="form-status" id="student-event-status" role="status" aria-live="polite"></p></form>
+          <section class="student-tool" aria-labelledby="student-tool-title"><h3 id="student-tool-title">Cartersville High volunteers</h3><p class="panel-intro">Suggest a volunteer event in a local browser demo. It is not school-verified, and saved events are visible only on this device.</p><button class="submit-button" id="student-demo-login" type="button">Try student event creator</button><button class="calendar-manage" id="student-demo-logout" type="button" hidden>Sign out of demo</button><p class="student-note" id="student-note" role="status" aria-live="polite">No school credentials are collected. Events created in this demo are saved only in this browser and are not published for other visitors.</p>
+            <form id="student-event-form" hidden><div class="field"><label for="student-title">Volunteer event title</label><input id="student-title" name="title" maxlength="100" required></div><div class="field"><label for="student-starts-at">Date and start time (Georgia local time)</label><input id="student-starts-at" name="startsAt" type="datetime-local" required></div><div class="field"><label for="student-place">Specific place</label><input id="student-place" name="place" maxlength="180" placeholder="Building, room, street, city" required></div><div class="field"><label for="student-description">Event description (10 words minimum)</label><textarea id="student-description" name="description" maxlength="1200" required></textarea><p class="form-small" id="description-count" aria-live="polite">0 / 10 words minimum</p></div><div class="field"><label for="student-rsvp-url">Approved RSVP link (optional)</label><input id="student-rsvp-url" name="rsvpUrl" type="url" placeholder="https://..." autocomplete="url"><p class="form-small">Leave blank to use this site's browser-only RSVP counter. External links must use an approved HTTPS partner domain.</p></div><div class="form-bottom"><p class="form-small">Similar active events are blocked until the earlier event is completed or deleted.</p><button class="submit-button" type="submit">Add volunteer event</button></div><p class="form-status" id="student-event-status" role="status" aria-live="polite"></p></form>
           </section>
         </aside>
       </div>
@@ -233,11 +506,8 @@
       <article class="volunteer-card"><p class="volunteer-city">Emerson · Bartow County</p><h3>Search near Emerson</h3><p>Explore current volunteer listings near Emerson. Check each host's address and travel distance because nearby matches may be outside town.</p><a href="https://www.idealist.org/en/volunteer?location=Emerson%2C%20GA%2C%20USA" target="_blank" rel="noopener noreferrer">Browse Emerson-area opportunities ↗</a></article>
     </div><p class="volunteer-caveat">The city listing and location searches open on their source websites. Verify eligibility and details with each host before attending.</p></section>
     <section class="connect wrap" id="connect" aria-labelledby="connect-title"><div class="connect-inner">
-      <div class="connect-heading"><p class="eyebrow">A note to the community coordinator</p><h2 id="connect-title">Questions, ideas, or something we missed?</h2><p>Send a private message about a local resource or share a suggestion for this guide. A coordinator can reply in your private conversation.</p><div class="privacy-note"><span class="privacy-mark" aria-hidden="true"></span><span>Your message is stored on the site server. Only the authenticated coordinator can view and reply to it. Replies appear in your private thread; there are no email alerts.</span></div></div>
-      <div class="contact-panel"><h3>Send a private message</h3><p class="panel-intro">Share only what you need to. Please don't include emergency or highly sensitive personal information.</p>
-        <form id="contact-form"><div class="form-grid"><div class="field"><label for="contact-name">Your name</label><input id="contact-name" name="name" autocomplete="name" maxlength="80" required></div><div class="field"><label for="contact-email">Email address</label><input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required></div><div class="field full"><label for="contact-message">Your message</label><textarea id="contact-message" name="message" maxlength="3000" required></textarea></div></div><label class="honeypot" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label><div class="form-bottom"><p class="form-small">After sending, you'll get a private link to return to this conversation and read replies.</p><button class="submit-button" type="submit">Send privately <span aria-hidden="true">&nbsp;→</span></button></div><p class="form-status" id="contact-status" role="status" aria-live="polite"></p></form>
-        <section class="thread-panel" id="thread-panel" hidden aria-labelledby="thread-title"><h4 id="thread-title">Your private conversation</h4><div class="thread-messages" id="thread-messages" aria-live="polite"></div><form class="thread-reply-form" id="thread-reply-form"><label class="honeypot">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label><textarea name="message" aria-label="Your reply" maxlength="3000" placeholder="Write a reply..." required></textarea><button type="submit">Reply</button></form><p class="thread-hint">Keep your private conversation link somewhere safe. Anyone with the link can read and reply to this thread.</p></section>
-      </div>
+      <div class="connect-heading"><p class="eyebrow">Messages & privacy</p><h2 id="connect-title">Messaging status</h2><p>Secure private messages and coordinator replies require a trusted server. They are disabled on this static GitHub Pages site.</p><div class="privacy-note"><span class="privacy-mark" aria-hidden="true"></span><span>This page does not collect, send, or store messages or personal information.</span></div></div>
+      <div class="contact-panel"><h3>Private messages unavailable</h3><p class="panel-intro">GitHub Pages serves static files and cannot provide secure message storage or a coordinator inbox. Deploy the site with a trusted server to enable private messaging.</p></div>
     </div></section>
   </main>
   <section class="section wrap" id="sources" aria-labelledby="sources-title">
@@ -266,40 +536,129 @@
     <p>Typefaces: <a href="https://github.com/google/fonts/blob/main/ofl/dmsans/OFL.txt" target="_blank" rel="noopener noreferrer">DM Sans</a> — The DM Sans Project Authors; <a href="https://github.com/google/fonts/blob/main/ofl/manrope/OFL.txt" target="_blank" rel="noopener noreferrer">Manrope</a> — The Manrope Project Authors. Both use the SIL Open Font License 1.1.</p>
     <p>Third-party names identify their respective organizations or services and do not imply endorsement. The Common Ground mark is site artwork, not a city logo.</p>
   </section>
-  <footer class="site-footer"><div class="wrap footer-inner"><p class="footer-note">A community guide for Cartersville, Georgia 30120. City event dates are subject to change; confirm details with the event host.<br>For verified local referrals, contact <a href="https://www.211.org/" target="_blank" rel="noopener noreferrer">211.org</a>.</p><div class="footer-links"><a href="#sources">Sources & credits</a><a href="#top">Back to top ↑</a><button type="button" id="admin-open">Coordinator sign in</button></div></div></footer>
-  <dialog id="admin-dialog" aria-labelledby="admin-title"><div class="dialog-inner"><div class="dialog-head"><h2 id="admin-title">Coordinator inbox</h2><button class="dialog-close" id="admin-close" type="button" aria-label="Close">×</button></div><form id="admin-login-form"><p class="inbox-note">Sign in with the private inbox password configured on the server.</p><div class="field"><label for="admin-password">Admin password</label><input id="admin-password" name="password" type="password" autocomplete="current-password" required></div><div class="form-bottom"><p class="form-status" id="admin-status" role="status" aria-live="polite"></p><button class="submit-button" type="submit">Sign in</button></div></form><section id="admin-inbox" hidden><p class="inbox-note">Messages are private to this signed-in inbox. Replies appear in the sender's private thread; no email is sent.</p><div class="inbox-list" id="inbox-list" aria-live="polite"></div><div class="form-bottom"><p class="form-status" id="inbox-status" role="status"></p><button class="submit-button" id="admin-logout" type="button">Sign out</button></div></section></div></dialog>
+  <footer class="site-footer"><div class="wrap footer-inner"><p class="footer-note">A community guide for Cartersville, Georgia 30120. City event dates are subject to change; confirm details with the event host.<br>For verified local referrals, contact <a href="https://www.211.org/" target="_blank" rel="noopener noreferrer">211.org</a>.</p><div class="footer-links"><a href="#sources">Sources & credits</a><a href="#top">Back to top ↑</a></div></div></footer>
   <script>
-    const events=[
-      {title:"Planning Commission Meeting",date:"Tuesday, November 10, 2026",time:"5:30 PM Eastern",place:"Cartersville, GA 30120; confirm venue on official page",url:"https://www.cartersvillega.gov/Calendar.aspx?EID=847"},
-      {title:"Board of Zoning Appeals Meeting",date:"Thursday, November 12, 2026",time:"5:30 PM Eastern",place:"Cartersville, GA 30120; confirm venue on official page",url:"https://www.cartersvillega.gov/Calendar.aspx?EID=849"},
-      {title:"Historic Preservation Commission Meeting",date:"Tuesday, November 17, 2026",time:"5:30 PM Eastern",place:"Cartersville, GA 30120; confirm venue on official page",url:"https://www.cartersvillega.gov/Calendar.aspx?EID=805"},
-      {title:"City Council Meeting",date:"Thursday, November 19, 2026",time:"7:00 PM Eastern",place:"Cartersville, GA 30120; confirm venue on official page",url:"https://www.cartersvillega.gov/Calendar.aspx?EID=792"}
-    ];
-    const eventList=document.querySelector("#event-list"),contactForm=document.querySelector("#contact-form"),contactStatus=document.querySelector("#contact-status"),threadPanel=document.querySelector("#thread-panel"),threadMessages=document.querySelector("#thread-messages"),threadReplyForm=document.querySelector("#thread-reply-form"),adminDialog=document.querySelector("#admin-dialog"),adminLoginForm=document.querySelector("#admin-login-form"),adminInbox=document.querySelector("#admin-inbox"),adminStatus=document.querySelector("#admin-status"),inboxList=document.querySelector("#inbox-list");
-    let threadToken="";
-    function safeHttps(value){try{const url=new URL(value);return url.protocol==="https:"&&!url.username&&!url.password?url:null}catch{return null}}
-    function addEvents(){events.forEach(item=>{const url=safeHttps(item.url);if(!url)return;const card=document.createElement("article");card.className="event-card";const date=document.createElement("p");date.className="event-date";date.textContent=item.date;const title=document.createElement("h3");title.className="event-title";title.textContent=item.title;const description=document.createElement("p");description.className="event-description";description.textContent=`${item.time} · ${item.place}. Check the official page for attendance details.`;const action=document.createElement("div");action.className="event-action";const host=document.createElement("span");host.className="event-host";host.append(document.createTextNode("Hosted on"));const hostname=document.createElement("strong");hostname.textContent=url.hostname;host.append(hostname);const link=document.createElement("a");link.className="rsvp-link";link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent="RSVP / details ↗";link.setAttribute("aria-label",`RSVP or see details for ${item.title} on ${url.hostname}`);action.append(host,link);card.append(date,title,description,action);eventList.append(card)})}
-    async function api(url,options={}){const response=await fetch(url,{credentials:"same-origin",cache:"no-store",...options});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Something went wrong. Please try again.");return result}
-    function status(element,text,error=false){element.textContent=text;element.classList.toggle("error",error)}
-    function drawMessages(container,messages){container.replaceChildren();messages.forEach(message=>{const bubble=document.createElement("div");bubble.className=`thread-message${message.from==="coordinator"?" coordinator":""}`;const label=document.createElement("strong");label.textContent=message.from==="coordinator"?"Community coordinator":"You";const text=document.createElement("span");text.textContent=message.text;bubble.append(label,text);container.append(bubble)});container.scrollTop=container.scrollHeight}
-    async function openThread(token){threadToken=token;const result=await api("/api/thread",{headers:{Authorization:`Bearer ${token}`}});drawMessages(threadMessages,result.messages);threadPanel.hidden=false;contactForm.hidden=true;document.querySelector("#connect-title").textContent="Your private conversation"}
-    contactForm.addEventListener("submit",async event=>{event.preventDefault();const button=contactForm.querySelector("button[type=submit]");button.disabled=true;status(contactStatus,"Sending securely...");try{const result=await api("/api/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(contactForm)))});contactForm.reset();status(contactStatus,"Your message was sent. Save this private link to return to your conversation.");const link=document.createElement("a");link.href=result.threadUrl;link.textContent="Open your private conversation";link.className="card-link";contactStatus.append(document.createTextNode(" "),link);link.focus()}catch(error){status(contactStatus,error.message,true)}finally{button.disabled=false}});
-    threadReplyForm.addEventListener("submit",async event=>{event.preventDefault();const button=threadReplyForm.querySelector("button");button.disabled=true;try{const form=new FormData(threadReplyForm);const result=await api("/api/thread/reply",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${threadToken}`},body:JSON.stringify({message:form.get("message")})});threadReplyForm.reset();drawMessages(threadMessages,result.messages)}catch(error){status(contactStatus,error.message,true)}finally{button.disabled=false}});
-    function inboxCard(message){const card=document.createElement("article");card.className="inbox-item";const name=document.createElement("h3");name.textContent=message.name;const email=document.createElement("p");email.className="inbox-email";email.textContent=message.email;const date=document.createElement("p");date.className="inbox-date";date.textContent=new Date(message.createdAt).toLocaleString();const thread=document.createElement("div");thread.className="inbox-thread";drawMessages(thread,message.messages);const form=document.createElement("form");form.className="inbox-reply";const textarea=document.createElement("textarea");textarea.maxLength=3000;textarea.setAttribute("aria-label",`Reply to ${message.name}`);textarea.placeholder="Write a private reply...";textarea.required=true;const button=document.createElement("button");button.type="submit";button.textContent="Send reply";form.append(textarea,button);form.addEventListener("submit",async event=>{event.preventDefault();button.disabled=true;try{const result=await api(`/api/admin/messages/${message.id}/reply`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:textarea.value})});textarea.value="";drawMessages(thread,result.messages);status(document.querySelector("#inbox-status"),"Reply sent to the private thread.")}catch(error){status(document.querySelector("#inbox-status"),error.message,true)}finally{button.disabled=false}});card.append(name,email,date,thread,form);return card}
-    async function loadInbox(){const messages=await api("/api/admin/messages");inboxList.replaceChildren();if(!messages.length){const empty=document.createElement("p");empty.className="inbox-empty";empty.textContent="No messages yet.";inboxList.append(empty)}else messages.forEach(message=>inboxList.append(inboxCard(message)));adminLoginForm.hidden=true;adminInbox.hidden=false;adminDialog.querySelector("#admin-title").textContent="Private messages"}
-    document.querySelector("#admin-open").addEventListener("click",async()=>{adminDialog.showModal();adminLoginForm.hidden=false;adminInbox.hidden=true;adminDialog.querySelector("#admin-title").textContent="Coordinator inbox";status(adminStatus,"");try{const result=await api("/api/session");if(!result.inboxConfigured){status(adminStatus,"The inbox is not configured. Set ADMIN_PASSWORD (16+ characters) to enable it.",true);return}if(result.authenticated)await loadInbox()}catch(error){status(adminStatus,error.message,true)}});
-    adminLoginForm.addEventListener("submit",async event=>{event.preventDefault();const button=adminLoginForm.querySelector("button[type=submit]");button.disabled=true;try{const form=new FormData(adminLoginForm);await api("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:form.get("password")})});adminLoginForm.reset();status(adminStatus,"");await loadInbox()}catch(error){status(adminStatus,error.message,true)}finally{button.disabled=false}});
-    document.querySelector("#admin-logout").addEventListener("click",async()=>{try{await api("/api/logout",{method:"POST"});adminInbox.hidden=true;adminLoginForm.hidden=false;adminDialog.querySelector("#admin-title").textContent="Coordinator inbox";status(adminStatus,"You have signed out.")}catch(error){status(document.querySelector("#inbox-status"),error.message,true)}});
-    document.querySelector("#admin-close").addEventListener("click",()=>adminDialog.close());adminDialog.addEventListener("click",event=>{if(event.target===adminDialog)adminDialog.close()});
-    const menuToggle=document.querySelector("#menu-toggle"),mainNav=document.querySelector("#main-nav");
-    function closeMenu(){menuToggle.setAttribute("aria-expanded","false");menuToggle.setAttribute("aria-label","Open navigation");menuToggle.textContent="+";mainNav.classList.remove("is-open")}
-    menuToggle.addEventListener("click",()=>{const open=menuToggle.getAttribute("aria-expanded")==="true";if(open){closeMenu();menuToggle.focus()}else{menuToggle.setAttribute("aria-expanded","true");menuToggle.setAttribute("aria-label","Close navigation");menuToggle.textContent="×";mainNav.classList.add("is-open")}});
-    mainNav.querySelectorAll("a").forEach(link=>link.addEventListener("click",closeMenu));
-    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&menuToggle.getAttribute("aria-expanded")==="true"){closeMenu();menuToggle.focus()}});
-    function restoreThreadFromHash(){const match=location.hash.match(/^#thread=([a-f0-9]{64})$/i);if(!match)return;const token=match[1];history.replaceState(null,"",`${location.pathname}${location.search}`);openThread(token).catch(error=>status(contactStatus,error.message,true))}
-    addEvents();window.addEventListener("hashchange",restoreThreadFromHash);restoreThreadFromHash();
+    const menuToggle = document.querySelector("#menu-toggle");
+    const mainNav = document.querySelector("#main-nav");
+    const eventList = document.querySelector("#event-list");
+
+    function closeMenu() {
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open navigation");
+      menuToggle.textContent = "+";
+      mainNav.classList.remove("is-open");
+    }
+
+    menuToggle.addEventListener("click", () => {
+      const open = menuToggle.getAttribute("aria-expanded") === "true";
+      if (open) {
+        closeMenu();
+        menuToggle.focus();
+      } else {
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuToggle.setAttribute("aria-label", "Close navigation");
+        menuToggle.textContent = "×";
+        mainNav.classList.add("is-open");
+      }
+    });
+    mainNav.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+        closeMenu();
+        menuToggle.focus();
+      }
+    });
+
+    function safeHttps(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" && !url.username && !url.password ? url : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function renderFeaturedEvents(events) {
+      eventList.replaceChildren();
+      const upcoming = events
+        .filter((item) => item.category === "community" && item.status === "scheduled" && Date.parse(item.startsAt) >= Date.now())
+        .sort((left, right) => Date.parse(left.startsAt) - Date.parse(right.startsAt));
+      if (!upcoming.length) {
+        const empty = document.createElement("p");
+        empty.className = "event-note";
+        empty.textContent = "No upcoming city events are listed right now. Check the City's official calendars for current dates.";
+        eventList.append(empty);
+        window.applyCommunityLanguage?.();
+        return;
+      }
+      upcoming.forEach((item) => {
+        const url = safeHttps(item.rsvpUrl);
+        if (!url) return;
+        const dateValue = new Date(item.startsAt);
+        const card = document.createElement("article");
+        card.className = "event-card";
+        const date = document.createElement("p");
+        date.className = "event-date";
+        date.textContent = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/New_York",
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        }).format(dateValue);
+        const title = document.createElement("h3");
+        title.className = "event-title";
+        title.textContent = item.title;
+        const time = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/New_York",
+          hour: "numeric",
+          minute: "2-digit",
+          timeZoneName: "short",
+        }).format(dateValue);
+        const description = document.createElement("p");
+        description.className = "event-description";
+        description.textContent = `${time} · ${item.place}. Check the official page for attendance details.`;
+        const action = document.createElement("div");
+        action.className = "event-action";
+        const host = document.createElement("span");
+        host.className = "event-host";
+        host.append(document.createTextNode("Hosted on"));
+        const hostname = document.createElement("strong");
+        hostname.textContent = url.hostname;
+        host.append(hostname);
+        const link = document.createElement("a");
+        link.className = "rsvp-link";
+        link.href = url.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "RSVP / details ↗";
+        link.setAttribute("aria-label", `RSVP or see details for ${item.title} on ${url.hostname}`);
+        action.append(host, link);
+        card.append(date, title, description, action);
+        eventList.append(card);
+      });
+      window.applyCommunityLanguage?.();
+    }
+
+    async function loadFeaturedEvents() {
+      try {
+        const response = await fetch("./community-events.json", { cache: "no-cache" });
+        if (!response.ok) throw new Error("The published event list could not be loaded.");
+        const result = await response.json();
+        if (!Array.isArray(result.events)) throw new Error("The published event list has invalid data.");
+        renderFeaturedEvents(result.events);
+      } catch (error) {
+        eventList.replaceChildren();
+        const message = document.createElement("p");
+        message.className = "event-note error";
+        message.textContent = `${error.message} Use the official City calendars linked below for current dates.`;
+        eventList.append(message);
+      }
+    }
+
+    loadFeaturedEvents();
   </script>
-  <dialog class="rsvp-dialog" id="rsvp-dialog" aria-labelledby="rsvp-dialog-title"><div class="rsvp-dialog-inner"><div class="rsvp-dialog-header"><div><h2 id="rsvp-dialog-title">RSVP to this event</h2><p id="rsvp-event-title"></p></div><button class="dialog-close" id="rsvp-close" type="button" aria-label="Close RSVP dialog">×</button></div><p class="panel-intro">Your RSVP adds to the attendee count. No name or email address is collected.</p><form id="rsvp-form"><input id="rsvp-event-id" name="eventId" type="hidden"><div class="form-bottom"><p class="form-status" id="rsvp-status" role="status" aria-live="polite"></p><button class="submit-button" type="submit">Count me in</button></div></form></div></dialog>
+  <dialog class="rsvp-dialog" id="rsvp-dialog" aria-labelledby="rsvp-dialog-title"><div class="rsvp-dialog-inner"><div class="rsvp-dialog-header"><div><h2 id="rsvp-dialog-title">RSVP to this event</h2><p id="rsvp-event-title"></p></div><button class="dialog-close" id="rsvp-close" type="button" aria-label="Close RSVP dialog">×</button></div><p class="panel-intro">RSVP counts are saved only in your browser. No name or email is collected, and counts are not shared with other visitors.</p><form id="rsvp-form"><input id="rsvp-event-id" name="eventId" type="hidden"><div class="form-bottom"><p class="form-status" id="rsvp-status" role="status" aria-live="polite"></p><button class="submit-button" type="submit">Count me in</button></div></form></div></dialog>
   <script src="./clubs-data.js" defer></script>
   <script src="./calendar.js" defer></script>
   <script src="./languages.js" defer></script>

@@ -7,7 +7,7 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 
-test("the server serves the credited local photographs", async (t) => {
+test("the local preview serves credited photographs and the static event feed", async (t) => {
   const listener = net.createServer();
   await new Promise((resolve, reject) => {
     listener.once("error", reject);
@@ -47,6 +47,13 @@ test("the server serves the credited local photographs", async (t) => {
     const bytes = new Uint8Array(await response.arrayBuffer());
     assert.deepEqual([...bytes.slice(0, 3)], [0xff, 0xd8, 0xff], photo);
   }
+  const feedResponse = await fetch(`http://127.0.0.1:${port}/community-events.json`);
+  assert.equal(feedResponse.status, 200);
+  assert.match(feedResponse.headers.get("content-type"), /application\/json/);
+  const feed = await feedResponse.json();
+  assert.ok(Array.isArray(feed.events));
+  assert.ok(feed.events.length > 0);
+
   const missing = await fetch(`http://127.0.0.1:${port}/images/not-listed.jpg`);
   assert.equal(missing.status, 404);
 });

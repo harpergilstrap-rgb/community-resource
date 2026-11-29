@@ -564,6 +564,13 @@ async function handle(req, res) {
       return res.end(script);
     } catch { return sendJson(res, 404, { error: "Not found." }); }
   }
+  if (req.method === "GET" && url.pathname === "/community-events.json") {
+    try {
+      const feed = await fs.readFile(path.join(root, "public", "community-events.json"));
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-cache" });
+      return res.end(feed);
+    } catch { return sendJson(res, 404, { error: "Not found." }); }
+  }
   if (req.method === "GET" && url.pathname === "/subpages.css") {
     try {
       const stylesheet = await fs.readFile(path.join(root, "public", "subpages.css"));

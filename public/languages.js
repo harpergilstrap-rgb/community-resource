@@ -4,7 +4,6 @@ const originalText = new WeakMap();
 const originalAttributes = new WeakMap();
 let activeLanguage = "en";
 let languageReady = false;
-let providerTranslation = false;
 
 function saveLanguage(target) {
   try {
@@ -35,58 +34,10 @@ const localLanguages = {
 };
 
 const localTranslationNotice = {
-  es: "Solo se traducen algunas frases. Para traducir toda la página se necesita Microsoft Translator.",
-  fr: "Seules certaines expressions sont traduites. Pour traduire toute la page, Microsoft Translator est nécessaire.",
-  de: "Nur einige Formulierungen werden übersetzt. Für die gesamte Seite wird Microsoft Translator benötigt.",
+  es: "Esta versión estática solo traduce algunos textos seleccionados.",
+  fr: "Cette version statique ne traduit que certains textes sélectionnés.",
+  de: "Diese statische Version übersetzt nur ausgewählte Texte.",
 };
-
-const properNouns = [
-  "Cartersville-Bartow Chamber",
-  "Cartersville Downtown Development Authority",
-  "Cartersville Parks & Recreation",
-  "Cartersville Parks and Recreation",
-  "Cartersville Little League",
-  "Georgia Association of Broadcasters",
-  "Georgia Southern University",
-  "Cartersville City Schools",
-  "Historic Preservation Commission",
-  "Board of Zoning Appeals",
-  "Downtown Development Authority",
-  "Planning Commission",
-  "Rotary International",
-  "Microsoft Translator",
-  "Rotary Club of Etowah",
-  "The Autumn Leaves Project",
-  "Cartersville High School",
-  "City of Cartersville",
-  "Common Ground",
-  "Dellinger Park",
-  "Floyd County",
-  "Pine Mountain",
-  "Bartow County",
-  "Matt Santini",
-  "Fairport",
-  "New York",
-  "Marietta",
-  "City Hall",
-  "Cartersville",
-  "Georgia",
-  "Etowah",
-  "U.S.",
-  "FBLA",
-  "ACTIVE",
-  "Microsoft",
-  "Rome",
-  "Emerson",
-  "211.org",
-];
-const properNounPattern = new RegExp(
-  properNouns
-    .sort((left, right) => right.length - left.length)
-    .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    .join("|"),
-  "gi",
-);
 
 const localTranslations = {
   es: {
@@ -146,10 +97,6 @@ const localTranslations = {
     "Date and start time (Georgia local time)": "Fecha y hora de inicio (hora local de Georgia)",
     "Specific place": "Lugar específico",
     "Event description (10 words minimum)": "Descripción del evento (mínimo 10 palabras)",
-    "Your private conversation": "Su conversación privada",
-    "Your reply": "Su respuesta",
-    "Write a reply...": "Escriba una respuesta...",
-    "Reply": "Responder",
     "Close": "Cerrar",
     "Official email": "Correo electrónico oficial",
     "Office address": "Dirección de la oficina",
@@ -163,6 +110,8 @@ const localTranslations = {
     "Clubs & teams": "Clubes y equipos",
     "Mayor": "Alcalde",
     "Ask a question": "Hacer una pregunta",
+    "Messaging status": "Estado de los mensajes",
+    "Messages & privacy": "Mensajes y privacidad",
     "Need help now": "Necesito ayuda ahora",
     "Good things are closer than you think.": "Las buenas cosas están más cerca de lo que piensa.",
     "A neighbor-to-neighbor guide": "Una guía de vecinos para vecinos",
@@ -170,6 +119,8 @@ const localTranslations = {
     "What's happening around town": "Qué está sucediendo en la ciudad",
     "Community calendar": "Calendario comunitario",
     "Today": "Hoy",
+    "All day": "Todo el día",
+    "Time not published": "Horario aún no publicado",
     "Previous month": "Mes anterior",
     "Next month": "Mes siguiente",
     "All": "Todos",
@@ -181,11 +132,14 @@ const localTranslations = {
     "My clubs": "Mis clubes",
     "Saved events": "Eventos guardados",
     "Find a way to pitch in.": "Encuentre una manera de ayudar.",
-    "Send a private message": "Enviar un mensaje privado",
-    "Your name": "Su nombre",
-    "Email address": "Correo electrónico",
-    "Your message": "Su mensaje",
-    "Send privately": "Enviar de forma privada",
+    "Private messages unavailable": "Mensajes privados no disponibles",
+    "Secure private messages and coordinator replies require a trusted server. They are disabled on this static GitHub Pages site.": "Los mensajes privados seguros y las respuestas del coordinador requieren un servidor de confianza. Están desactivados en este sitio estático de GitHub Pages.",
+    "This page does not collect, send, or store messages or personal information.": "Esta página no recopila, envía ni guarda mensajes ni información personal.",
+    "GitHub Pages serves static files and cannot provide secure message storage or a coordinator inbox. Deploy the site with a trusted server to enable private messaging.": "GitHub Pages sirve archivos estáticos y no puede ofrecer almacenamiento seguro de mensajes ni una bandeja del coordinador. Para habilitar mensajes privados, aloje el sitio en un servidor de confianza.",
+    "Suggest a volunteer event in a local browser demo. It is not school-verified, and saved events are visible only on this device.": "Sugiera un evento de voluntariado en una demostración local del navegador. No está verificada por la escuela y los eventos guardados solo se ven en este dispositivo.",
+    "No school credentials are collected. Events created in this demo are saved only in this browser and are not published for other visitors.": "No se recopilan credenciales escolares. Los eventos de esta demostración solo se guardan en este navegador y no se publican para otros visitantes.",
+    "Leave blank to use this site's browser-only RSVP counter. External links must use an approved HTTPS partner domain.": "Déjelo en blanco para usar el contador de asistencia de este navegador. Los enlaces externos deben usar un dominio HTTPS asociado y aprobado.",
+    "RSVP counts are saved only in your browser. No name or email is collected, and counts are not shared with other visitors.": "Las confirmaciones solo se guardan en su navegador. No se recopilan nombres ni correos electrónicos y el conteo no se comparte con otros visitantes.",
     "Find your people. Join a team.": "Encuentre a su gente. Únase a un equipo.",
     "Clubs and teams around Cartersville": "Clubes y equipos en Cartersville",
     "All groups": "Todos los grupos",
@@ -255,9 +209,6 @@ const localTranslations = {
     "Date and start time (Georgia local time)": "Date et heure de début (heure locale de Georgia)",
     "Specific place": "Lieu précis",
     "Event description (10 words minimum)": "Description de l'événement (10 mots minimum)",
-    "Your private conversation": "Votre conversation privée",
-    "Your reply": "Votre réponse",
-    "Write a reply...": "Écrivez une réponse...",
     "Reply": "Répondre",
     "Close": "Fermer",
     "Official email": "Adresse e-mail officielle",
@@ -272,6 +223,8 @@ const localTranslations = {
     "Clubs & teams": "Clubs et équipes",
     "Mayor": "Maire",
     "Ask a question": "Poser une question",
+    "Messaging status": "État de la messagerie",
+    "Messages & privacy": "Messages et confidentialité",
     "Need help now": "Besoin d'aide maintenant",
     "Good things are closer than you think.": "Les bonnes choses sont plus proches que vous ne le pensez.",
     "A neighbor-to-neighbor guide": "Un guide de voisin à voisin",
@@ -279,6 +232,8 @@ const localTranslations = {
     "What's happening around town": "Ce qui se passe en ville",
     "Community calendar": "Calendrier communautaire",
     "Today": "Aujourd'hui",
+    "All day": "Toute la journée",
+    "Time not published": "Horaire non publié",
     "Previous month": "Mois précédent",
     "Next month": "Mois suivant",
     "All": "Tous",
@@ -290,11 +245,14 @@ const localTranslations = {
     "My clubs": "Mes clubs",
     "Saved events": "Événements enregistrés",
     "Find a way to pitch in.": "Trouvez un moyen de donner un coup de main.",
-    "Send a private message": "Envoyer un message privé",
-    "Your name": "Votre nom",
-    "Email address": "Adresse e-mail",
-    "Your message": "Votre message",
-    "Send privately": "Envoyer en privé",
+    "Private messages unavailable": "Messages privés indisponibles",
+    "Secure private messages and coordinator replies require a trusted server. They are disabled on this static GitHub Pages site.": "Les messages privés sécurisés et les réponses du coordinateur nécessitent un serveur de confiance. Ils sont désactivés sur ce site GitHub Pages statique.",
+    "This page does not collect, send, or store messages or personal information.": "Cette page ne recueille, n'envoie et ne stocke aucun message ni renseignement personnel.",
+    "GitHub Pages serves static files and cannot provide secure message storage or a coordinator inbox. Deploy the site with a trusted server to enable private messaging.": "GitHub Pages sert des fichiers statiques et ne peut pas fournir de stockage sécurisé des messages ni de boîte de réception pour le coordinateur. Hébergez le site sur un serveur de confiance pour activer la messagerie privée.",
+    "Suggest a volunteer event in a local browser demo. It is not school-verified, and saved events are visible only on this device.": "Proposez une activité bénévole dans une démo locale du navigateur. Elle n'est pas vérifiée par l'école et les événements enregistrés ne sont visibles que sur cet appareil.",
+    "No school credentials are collected. Events created in this demo are saved only in this browser and are not published for other visitors.": "Aucun identifiant scolaire n'est recueilli. Les événements créés dans cette démo sont enregistrés uniquement dans ce navigateur et ne sont pas publiés pour les autres visiteurs.",
+    "Leave blank to use this site's browser-only RSVP counter. External links must use an approved HTTPS partner domain.": "Laissez ce champ vide pour utiliser le compteur local des inscriptions. Les liens externes doivent utiliser un domaine partenaire HTTPS approuvé.",
+    "RSVP counts are saved only in your browser. No name or email is collected, and counts are not shared with other visitors.": "Les inscriptions sont enregistrées uniquement dans votre navigateur. Aucun nom ni e-mail n'est recueilli et le total n'est pas partagé avec les autres visiteurs.",
     "Find your people. Join a team.": "Trouvez votre groupe. Rejoignez une équipe.",
     "Clubs and teams around Cartersville": "Clubs et équipes autour de Cartersville",
     "All groups": "Tous les groupes",
@@ -364,9 +322,6 @@ const localTranslations = {
     "Date and start time (Georgia local time)": "Datum und Beginn (Ortszeit Georgia)",
     "Specific place": "Genauer Ort",
     "Event description (10 words minimum)": "Veranstaltungsbeschreibung (mindestens 10 Wörter)",
-    "Your private conversation": "Ihre private Unterhaltung",
-    "Your reply": "Ihre Antwort",
-    "Write a reply...": "Schreiben Sie eine Antwort...",
     "Reply": "Antworten",
     "Close": "Schließen",
     "Official email": "Offizielle E-Mail-Adresse",
@@ -381,6 +336,8 @@ const localTranslations = {
     "Clubs & teams": "Vereine und Teams",
     "Mayor": "Bürgermeister",
     "Ask a question": "Eine Frage stellen",
+    "Messaging status": "Status der Nachrichten",
+    "Messages & privacy": "Nachrichten und Datenschutz",
     "Need help now": "Jetzt Hilfe benötigen",
     "Good things are closer than you think.": "Gute Dinge sind näher, als Sie denken.",
     "A neighbor-to-neighbor guide": "Ein Nachbarschaftsführer",
@@ -388,6 +345,8 @@ const localTranslations = {
     "What's happening around town": "Was passiert in der Stadt",
     "Community calendar": "Gemeinschaftskalender",
     "Today": "Heute",
+    "All day": "Ganztägig",
+    "Time not published": "Uhrzeit noch nicht veröffentlicht",
     "Previous month": "Vorheriger Monat",
     "Next month": "Nächster Monat",
     "All": "Alle",
@@ -399,11 +358,14 @@ const localTranslations = {
     "My clubs": "Meine Vereine",
     "Saved events": "Gespeicherte Veranstaltungen",
     "Find a way to pitch in.": "Finden Sie eine Möglichkeit zu helfen.",
-    "Send a private message": "Private Nachricht senden",
-    "Your name": "Ihr Name",
-    "Email address": "E-Mail-Adresse",
-    "Your message": "Ihre Nachricht",
-    "Send privately": "Privat senden",
+    "Private messages unavailable": "Private Nachrichten nicht verfügbar",
+    "Secure private messages and coordinator replies require a trusted server. They are disabled on this static GitHub Pages site.": "Sichere private Nachrichten und Antworten der Koordination benötigen einen vertrauenswürdigen Server. Auf dieser statischen GitHub-Pages-Website sind sie deaktiviert.",
+    "This page does not collect, send, or store messages or personal information.": "Diese Seite erfasst, sendet und speichert keine Nachrichten oder persönlichen Daten.",
+    "GitHub Pages serves static files and cannot provide secure message storage or a coordinator inbox. Deploy the site with a trusted server to enable private messaging.": "GitHub Pages stellt statische Dateien bereit und kann weder sichere Nachrichtenspeicherung noch einen Posteingang für die Koordination anbieten. Für private Nachrichten muss die Website auf einem vertrauenswürdigen Server gehostet werden.",
+    "Suggest a volunteer event in a local browser demo. It is not school-verified, and saved events are visible only on this device.": "Schlagen Sie in einer lokalen Browser-Demo einen Freiwilligeneinsatz vor. Die Schule bestätigt die Angaben nicht; gespeicherte Veranstaltungen sind nur auf diesem Gerät sichtbar.",
+    "No school credentials are collected. Events created in this demo are saved only in this browser and are not published for other visitors.": "Es werden keine Schulzugangsdaten erfasst. Veranstaltungen aus dieser Demo werden nur in diesem Browser gespeichert und nicht für andere Besucher veröffentlicht.",
+    "Leave blank to use this site's browser-only RSVP counter. External links must use an approved HTTPS partner domain.": "Leer lassen, um die Teilnahme nur in diesem Browser zu zählen. Externe Links müssen eine genehmigte HTTPS-Partnerdomain verwenden.",
+    "RSVP counts are saved only in your browser. No name or email is collected, and counts are not shared with other visitors.": "Teilnahmezahlen werden nur in Ihrem Browser gespeichert. Namen und E-Mail-Adressen werden nicht erfasst; die Zahlen werden nicht mit anderen Besuchern geteilt.",
     "Find your people. Join a team.": "Finden Sie Ihre Leute. Treten Sie einem Team bei.",
     "Clubs and teams around Cartersville": "Vereine und Teams in Cartersville",
     "All groups": "Alle Gruppen",
@@ -420,9 +382,9 @@ const localTranslations = {
 
 const clubTranslations = {
   "youth-basketball": {
-    es: ["Baloncesto juvenil", "Cartersville Parks & Recreation ofrece baloncesto para jóvenes de cinco a diecisiete años, con categorías por edad, inscripción, evaluaciones, entrenadores, medidas de seguridad y horarios de partidos. La inscripción para 2026 cerró; las próximas fechas se publicarán en línea. Confirme los límites de edad, tarifas, documentos, fechas de evaluación y gimnasios con el departamento antes de asistir.", "La inscripción de 2026 cerró. Las fechas de evaluación aparecen abajo; aún no se publican las inscripciones de la próxima temporada.", "Detalles del baloncesto de 2026"],
-    fr: ["Basketball jeunesse", "Cartersville Parks & Recreation propose du basketball aux jeunes de cinq à dix-sept ans, avec catégories d'âge, inscription, évaluations, entraîneurs, mesures de sécurité et horaires des matchs. Les inscriptions pour 2026 sont closes ; les prochaines dates seront publiées en ligne. Vérifiez auprès du service les âges admissibles, frais, documents, dates d'évaluation et gymnases avant de venir.", "Les inscriptions pour 2026 sont closes. Les dates d'évaluation figurent ci-dessous ; celles de la prochaine saison ne sont pas encore publiées.", "Détails du basketball 2026"],
-    de: ["Jugendbasketball", "Cartersville Parks & Recreation bietet Basketball für Kinder und Jugendliche von fünf bis siebzehn Jahren mit Altersklassen, Anmeldung, Sichtungen, Trainern, Sicherheitsmaßnahmen und Spielplänen an. Die Anmeldung für 2026 ist geschlossen; künftige Termine werden online veröffentlicht. Erkundigen Sie sich vor der Teilnahme bei der Abteilung nach Altersgrenzen, Gebühren, Unterlagen, Sichtungsterminen und Sporthallen.", "Die Anmeldung für 2026 ist geschlossen. Sichtungstermine stehen unten; Anmeldetermine für die nächste Saison sind noch nicht veröffentlicht.", "Basketball-Details 2026"],
+    es: ["Baloncesto juvenil", "Cartersville Parks & Recreation ofrece baloncesto juvenil para edades de cinco a diecisiete años, con divisiones por edad, inscripción, evaluaciones, entrenadores, seguridad y calendarios de partidos. La inscripción de 2026 está cerrada y las evaluaciones de noviembre ya pasaron. Consulte la página del programa para fechas de la próxima temporada, edades, tarifas, documentos y ubicaciones antes de inscribirse.", "La inscripción de 2026 y las evaluaciones de noviembre terminaron; aún no se publican las fechas de la próxima temporada.", "Detalles del baloncesto de 2026"],
+    fr: ["Basketball jeunesse", "Cartersville Parks & Recreation propose du basketball aux jeunes de cinq à dix-sept ans, avec divisions par âge, inscriptions, évaluations, entraîneurs, sécurité et calendriers des matchs. Les inscriptions 2026 sont closes et les évaluations de novembre sont terminées. Consultez la page du programme pour les dates de la prochaine saison, les âges, frais, documents et lieux avant de vous inscrire.", "Les inscriptions 2026 et les évaluations de novembre sont terminées ; les dates de la prochaine saison ne sont pas encore publiées.", "Détails du basketball 2026"],
+    de: ["Jugendbasketball", "Cartersville Parks & Recreation bietet Basketball für Kinder und Jugendliche von fünf bis siebzehn Jahren mit Altersklassen, Anmeldung, Sichtungen, Trainern, Sicherheit und Spielplänen an. Die Anmeldung für 2026 ist geschlossen und die Sichtungen im November sind vorbei. Auf der Programmseite finden Sie Termine der nächsten Saison, Altersgruppen, Gebühren, Unterlagen und Spielorte vor der Anmeldung.", "Die Anmeldung für 2026 und die Sichtungen im November sind beendet; Termine der nächsten Saison sind noch nicht veröffentlicht.", "Basketball-Details 2026"],
   },
   "boys-baseball": {
     es: ["Tee ball y béisbol para niños", "El tee ball y el béisbol con lanzamiento del entrenador de Cartersville Parks & Recreation enseñan a los jóvenes fundamentos, confianza y trabajo en equipo. La inscripción de 2026 estuvo abierta del 12 de enero al 22 de febrero y ya terminó. La ciudad publica futuras categorías de edad, tarifas, entrenamientos e instrucciones de inscripción en la página del programa.", "La inscripción de 2026 cerró el 22 de febrero; consulte la página de la ciudad para la próxima temporada.", "Detalles del programa de béisbol"],
@@ -455,9 +417,9 @@ const clubTranslations = {
     de: ["Cartersville-Bartow Chamber", "Cartersville-Bartow Chamber verbindet lokale Unternehmen und Gemeinschaftsmitglieder durch Mitgliedschaften, Netzwerke, Bildungsprogramme, ein Mitgliederverzeichnis sowie öffentliche Veranstaltungen und Kalender. Personen und Organisationen können Veranstaltungen ansehen, bevor sie über einen Beitritt entscheiden. Nutzen Sie den offiziellen Mitgliedsantrag und das Verzeichnis für aktuelle Kontakte, Vorteile, Voraussetzungen und Gebühren.", "Die Website der Kammer veröffentlicht Veranstaltungspläne für Mitglieder und die Gemeinschaft.", "Website der Kammer"],
   },
   "cartersville-high-volunteers": {
-    es: ["Oportunidades de voluntariado de Cartersville High", "Los estudiantes de Cartersville High pueden proponer oportunidades de voluntariado exclusivas de la escuela mediante el calendario comunitario. El creador de eventos es una demostración local claramente identificada, no un inicio de sesión escolar; no recopila credenciales de Microsoft y está desactivado en producción. Marque esta opción como favorita para encontrar eventos escolares cuando se publiquen fechas oficiales.", "La verificación de cuentas escolares no está configurada; la creación de eventos es solo una demostración.", "Creador de eventos estudiantiles"],
-    fr: ["Possibilités de bénévolat de Cartersville High", "Les élèves de Cartersville High peuvent proposer des activités de bénévolat réservées à l'école dans le calendrier communautaire. L'outil actuel est une démonstration locale clairement indiquée, et non une connexion scolaire ; il ne recueille aucun identifiant Microsoft et est désactivé en production. Ajoutez cette entrée aux favoris pour trouver les événements admissibles lorsque les dates officielles seront publiées.", "La vérification des comptes scolaires n'est pas configurée ; la création d'événements est une démonstration.", "Créateur d'événements étudiants"],
-    de: ["Freiwilligenangebote von Cartersville High", "Schüler von Cartersville High können über den Gemeinschaftskalender schulinterne Freiwilligenangebote vorschlagen. Das aktuelle Werkzeug ist eine deutlich gekennzeichnete lokale Demo, keine Schulanmeldung; es erfasst keine Microsoft-Zugangsdaten und ist im Produktivbetrieb deaktiviert. Markieren Sie diesen Eintrag als Favorit, um passende Schulveranstaltungen zu finden, sobald offizielle Termine veröffentlicht werden.", "Die Prüfung von Schulkonten ist nicht eingerichtet; das Erstellen von Veranstaltungen ist nur eine Demo.", "Veranstaltungserstellung für Schüler"],
+    es: ["Oportunidades de voluntariado de Cartersville High", "Los estudiantes de Cartersville High pueden sugerir eventos de voluntariado en una demostración local del navegador. No verifica la identidad escolar, recopila credenciales, envía propuestas ni publica eventos para otros visitantes. Los eventos permanecen en este dispositivo como demostración; confirme las fechas oficiales y los requisitos con la escuela antes de participar.", "Esta demostración no verifica cuentas escolares; las propuestas permanecen en este dispositivo.", "Creador de eventos estudiantiles"],
+    fr: ["Possibilités de bénévolat de Cartersville High", "Les élèves de Cartersville High peuvent proposer des événements bénévoles dans une démo locale du navigateur. Elle ne vérifie pas l'identité scolaire, ne recueille pas d'identifiants, n'envoie pas de propositions et ne publie pas les événements aux autres visiteurs. Les événements restent sur cet appareil pour la démonstration ; confirmez les dates officielles et les conditions auprès de l'école avant de participer.", "Cette démo ne vérifie pas les comptes scolaires ; les propositions restent sur cet appareil.", "Créateur d'événements étudiants"],
+    de: ["Freiwilligenangebote von Cartersville High", "Schüler von Cartersville High können in einer lokalen Browser-Demo Freiwilligenveranstaltungen vorschlagen. Sie bestätigt keine Schulidentität, erfasst keine Zugangsdaten, sendet keine Vorschläge und veröffentlicht keine Veranstaltungen für andere Besucher. Die Veranstaltungen bleiben zu Demonstrationszwecken auf diesem Gerät; bestätigen Sie offizielle Termine und Anforderungen vor der Teilnahme bei der Schule.", "Diese Demo überprüft keine Schulkonten; Vorschläge bleiben auf diesem Gerät.", "Veranstaltungserstellung für Schüler"],
   },
 };
 
@@ -528,8 +490,6 @@ const pageTranslations = [
   ["See current parade, festival, and downtown gathering announcements from the City of Cartersville calendar.", "Consulte los anuncios actuales de desfiles, festivales y reuniones en el centro en el calendario de City of Cartersville.", "Consultez les annonces actuelles de défilés, festivals et rassemblements du centre-ville dans le calendrier de City of Cartersville.", "Sehen Sie aktuelle Ankündigungen zu Umzügen, Festen und Treffen in der Innenstadt im Kalender von City of Cartersville."],
   ["Browse city meetings, office closures, U.S. holidays, parks programs, and other published local dates.", "Consulte reuniones municipales, cierres de oficinas, días festivos de Estados Unidos, programas de parques y otras fechas locales publicadas.", "Consultez les réunions municipales, fermetures de bureaux, jours fériés américains, programmes des parcs et autres dates locales publiées.", "Sehen Sie städtische Sitzungen, Büroschließungen, US-Feiertage, Parkprogramme und weitere veröffentlichte lokale Termine."],
   ["Browse city events and annual U.S. work holidays. Select a day to see its details.", "Consulte eventos municipales y días festivos laborales anuales de Estados Unidos. Seleccione un día para ver sus detalles.", "Consultez les événements municipaux et les jours fériés annuels aux États-Unis. Sélectionnez une journée pour voir les détails.", "Sehen Sie städtische Veranstaltungen und jährliche US-Feiertage an. Wählen Sie einen Tag für weitere Einzelheiten."],
-  ["Suggest a school volunteering event for the calendar. Student access here is a local demo, not school-verified Microsoft sign-in.", "Sugiera un evento de voluntariado escolar para el calendario. El acceso estudiantil es una demostración local, no un inicio de sesión de Microsoft verificado por la escuela.", "Proposez une activité de bénévolat scolaire pour le calendrier. L'accès étudiant est une démonstration locale, et non une connexion Microsoft vérifiée par l'école.", "Schlagen Sie eine schulische Freiwilligenveranstaltung für den Kalender vor. Der Schülerzugang ist eine lokale Demo und keine von der Schule bestätigte Microsoft-Anmeldung."],
-  ["No school credentials are collected. Production event creation stays disabled until real school sign-in is configured.", "No se recopilan credenciales escolares. La creación de eventos en producción permanece desactivada hasta configurar un inicio de sesión escolar real.", "Aucun identifiant scolaire n'est recueilli. La création d'événements en production reste désactivée jusqu'à la configuration d'une véritable connexion scolaire.", "Es werden keine Schulzugangsdaten erfasst. Die Veranstaltungserstellung im Produktivbetrieb bleibt deaktiviert, bis eine echte Schulanmeldung eingerichtet ist."],
   ["Holiday dates follow U.S. federal observances. Employer closures can differ. The City calendar remains the source for current local dates.", "Las fechas festivas siguen las observancias federales de Estados Unidos. Los cierres de empleadores pueden variar. El calendario municipal sigue siendo la fuente de las fechas locales actuales.", "Les dates fériées suivent les jours fédéraux américains. Les fermetures des employeurs peuvent varier. Le calendrier municipal reste la source des dates locales actuelles.", "Die Feiertage folgen den US-Bundesfeiertagen. Betriebsschließungen können abweichen. Der Stadtkalender bleibt die Quelle für aktuelle lokale Termine."],
   ["Use current local listings for real openings, shift times, and host requirements. Availability can change.", "Consulte las listas locales actuales para conocer oportunidades, horarios y requisitos de los organizadores. La disponibilidad puede cambiar.", "Consultez les offres locales actuelles pour les postes, horaires et conditions des organisateurs. Les disponibilités peuvent changer.", "Informieren Sie sich in aktuellen lokalen Angeboten über freie Plätze, Einsatzzeiten und Anforderungen der Veranstalter. Die Verfügbarkeit kann sich ändern."],
   ["Pine Mountain volunteer days", "Jornadas de voluntariado en Pine Mountain", "Journées de bénévolat à Pine Mountain", "Freiwilligentage am Pine Mountain"],
@@ -538,12 +498,6 @@ const pageTranslations = [
   ["Browse Rome-area volunteer roles by interest and timing. Confirm the organization, location, and shift details before signing up.", "Consulte puestos de voluntariado cerca de Rome según sus intereses y horarios. Confirme la organización, el lugar y los turnos antes de inscribirse.", "Consultez les postes bénévoles près de Rome selon vos intérêts et disponibilités. Confirmez l'organisation, le lieu et les horaires avant de vous inscrire.", "Suchen Sie Freiwilligenstellen im Raum Rome nach Interesse und Zeit. Bestätigen Sie Organisation, Ort und Einsatzzeiten vor der Anmeldung."],
   ["Explore current volunteer listings near Emerson. Check each host's address and travel distance because nearby matches may be outside town.", "Explore oportunidades actuales de voluntariado cerca de Emerson. Revise la dirección y distancia de cada organizador, ya que algunas opciones pueden estar fuera de la ciudad.", "Découvrez les offres de bénévolat actuelles près de Emerson. Vérifiez l'adresse et la distance de chaque organisateur, car certaines offres peuvent être hors de la ville.", "Entdecken Sie aktuelle Freiwilligenangebote nahe Emerson. Prüfen Sie Adresse und Entfernung jedes Veranstalters, da Angebote auch außerhalb des Ortes liegen können."],
   ["The city listing and location searches open on their source websites. Verify eligibility and details with each host before attending.", "La lista municipal y las búsquedas por ubicación se abren en sus sitios de origen. Verifique los requisitos y detalles con cada organizador antes de asistir.", "La liste municipale et les recherches par lieu s'ouvrent sur leurs sites sources. Vérifiez les conditions et détails auprès de chaque organisateur avant de participer.", "Die Stadtliste und Ortssuchen öffnen sich auf den jeweiligen Quellseiten. Prüfen Sie Teilnahmevoraussetzungen und Details vorab beim Veranstalter."],
-  ["Questions, ideas, or something we missed?", "¿Preguntas, ideas o algo que hayamos pasado por alto?", "Des questions, des idées ou un oubli de notre part ?", "Fragen, Ideen oder etwas, das wir übersehen haben?"],
-  ["Send a private message about a local resource or share a suggestion for this guide. A coordinator can reply in your private conversation.", "Envíe un mensaje privado sobre un recurso local o comparta una sugerencia para esta guía. Un coordinador puede responder en su conversación privada.", "Envoyez un message privé au sujet d'une ressource locale ou une suggestion pour ce guide. Un coordinateur peut répondre dans votre conversation privée.", "Senden Sie eine private Nachricht zu einem lokalen Angebot oder einen Vorschlag für diesen Leitfaden. Eine Koordinationsperson kann in Ihrer privaten Unterhaltung antworten."],
-  ["Your message is stored on the site server. Only the authenticated coordinator can view and reply to it. Replies appear in your private thread; there are no email alerts.", "Su mensaje se guarda en el servidor del sitio. Solo el coordinador autenticado puede verlo y responder. Las respuestas aparecen en su conversación privada; no se envían avisos por correo electrónico.", "Votre message est stocké sur le serveur du site. Seul le coordinateur authentifié peut le lire et y répondre. Les réponses apparaissent dans votre conversation privée ; aucune alerte par e-mail n'est envoyée.", "Ihre Nachricht wird auf dem Server der Website gespeichert. Nur die angemeldete Koordinationsperson kann sie lesen und beantworten. Antworten erscheinen in Ihrer privaten Unterhaltung; es gibt keine E-Mail-Benachrichtigungen."],
-  ["Share only what you need to. Please don't include emergency or highly sensitive personal information.", "Comparta solo lo necesario. No incluya información de emergencia ni datos personales altamente sensibles.", "Ne communiquez que le nécessaire. N'incluez pas d'informations d'urgence ni de données personnelles très sensibles.", "Teilen Sie nur das Nötige mit. Geben Sie bitte keine Notfallinformationen oder besonders sensiblen personenbezogenen Daten an."],
-  ["After sending, you'll get a private link to return to this conversation and read replies.", "Después de enviar el mensaje, recibirá un enlace privado para volver a esta conversación y leer las respuestas.", "Après l'envoi, vous recevrez un lien privé pour revenir à cette conversation et lire les réponses.", "Nach dem Senden erhalten Sie einen privaten Link, über den Sie zu dieser Unterhaltung zurückkehren und Antworten lesen können."],
-  ["Keep your private conversation link somewhere safe. Anyone with the link can read and reply to this thread.", "Guarde su enlace de conversación privada en un lugar seguro. Cualquier persona que tenga el enlace puede leer y responder en esta conversación.", "Conservez le lien de votre conversation privée en lieu sûr. Toute personne possédant ce lien peut lire et répondre à cette conversation.", "Bewahren Sie den Link zu Ihrer privaten Unterhaltung sicher auf. Jede Person mit dem Link kann diese Unterhaltung lesen und beantworten."],
   ["City leadership", "Gobierno municipal", "Direction municipale", "Stadtführung"],
   ["Official public biography and office contact details from the City of Cartersville.", "Biografía pública oficial y datos de contacto de la oficina de City of Cartersville.", "Biographie publique officielle et coordonnées du bureau de City of Cartersville.", "Offizielle öffentliche Biografie und Kontaktdaten des Büros von City of Cartersville."],
   ["Mayor since 2008", "Alcalde desde 2008", "Maire depuis 2008", "Bürgermeister seit 2008"],
@@ -579,7 +533,9 @@ const pageTranslations = [
   ["Each listing has a 50-word description and an official program, membership, or club-finder link. Signup windows change; check the host's current page before registering.", "Cada ficha tiene una descripción de 50 palabras y un enlace oficial al programa, la membresía o el buscador de clubes. Los plazos de inscripción cambian; consulte la página actual del organizador antes de inscribirse.", "Chaque fiche comprend une description de 50 mots et un lien officiel vers le programme, l'adhésion ou l'annuaire des clubs. Les périodes d'inscription changent ; consultez la page actuelle de l'organisateur avant de vous inscrire.", "Jeder Eintrag enthält eine Beschreibung mit 50 Wörtern und einen offiziellen Link zum Programm, zur Mitgliedschaft oder zur Clubsuche. Anmeldefristen ändern sich; prüfen Sie vor der Anmeldung die aktuelle Seite des Veranstalters."],
   ["Filter clubs", "Filtrar clubes", "Filtrer les clubs", "Vereine filtern"],
   ["Only dates published by an official host appear here. Favorite the associated club to filter for its events on the main calendar.", "Aquí solo aparecen fechas publicadas por un organizador oficial. Marque el club correspondiente como favorito para filtrar sus eventos en el calendario principal.", "Seules les dates publiées par un organisateur officiel apparaissent ici. Ajoutez le club associé aux favoris pour filtrer ses événements dans le calendrier principal.", "Hier erscheinen nur Termine eines offiziellen Veranstalters. Markieren Sie den zugehörigen Verein als Favoriten, um seine Veranstaltungen im Hauptkalender zu filtern."],
-  ["The City has listed basketball evaluation times but has not posted gym locations for these tryouts. Confirm the location and eligibility on the official program page before attending.", "La ciudad ha publicado los horarios de evaluación de baloncesto, pero no los gimnasios para estas pruebas. Confirme el lugar y los requisitos en la página oficial del programa antes de asistir.", "La ville a publié les heures d'évaluation de basketball, mais pas les gymnases pour ces essais. Confirmez le lieu et les conditions sur la page officielle du programme avant de venir.", "Die Stadt hat Zeiten für Basketballsichtungen, aber keine Sporthallen für diese Termine veröffentlicht. Bestätigen Sie Ort und Teilnahmevoraussetzungen vorab auf der offiziellen Programmseite."],
+  ["The November evaluations have passed. The City lists a December 5 picture day, but its schedule has not been published; check the official program page for details.", "Las evaluaciones de noviembre ya pasaron. La ciudad anuncia fotos para el 5 de diciembre, pero el horario aún no se publica; consulte la página oficial del programa para más detalles.", "Les évaluations de novembre sont terminées. La ville annonce une journée photo le 5 décembre, mais l'horaire n'est pas encore publié ; consultez la page officielle du programme pour plus de détails.", "Die Sichtungen im November sind vorbei. Die Stadt kündigt einen Fototag am 5. Dezember an, der Zeitplan wurde jedoch noch nicht veröffentlicht; weitere Informationen stehen auf der offiziellen Programmseite."],
+  ["Each listing includes a 50-word description and a relevant official or demo link. Signup windows change; check the host's current page before registering.", "Cada ficha incluye una descripción de 50 palabras y un enlace oficial o de demostración pertinente. Los plazos de inscripción cambian; consulte la página actual del organizador antes de registrarse.", "Chaque fiche comprend une description de 50 mots et un lien officiel ou de démonstration pertinent. Les périodes d'inscription changent ; consultez la page actuelle de l'organisateur avant de vous inscrire.", "Jeder Eintrag enthält eine Beschreibung mit 50 Wörtern und einen passenden offiziellen oder Demo-Link. Anmeldezeiträume ändern sich; prüfen Sie vor der Anmeldung die aktuelle Seite des Veranstalters."],
+  ["No upcoming city events are listed right now. Check the City's official calendars for current dates.", "Por ahora no hay eventos municipales próximos en la lista. Consulte los calendarios oficiales de la ciudad para ver las fechas actuales.", "Aucun événement municipal à venir n'est actuellement répertorié. Consultez les calendriers officiels de la ville pour connaître les dates actuelles.", "Derzeit sind keine kommenden städtischen Veranstaltungen aufgeführt. Aktuelle Termine finden Sie in den offiziellen Stadtkalendern."],
   ["Open the full calendar and choose “My clubs”", "Abra el calendario completo y elija «Mis clubes»", "Ouvrez le calendrier complet et choisissez « Mes clubs »", "Öffnen Sie den vollständigen Kalender und wählen Sie „Meine Vereine“"],
   ["Registration links open on the official City or organization website.", "Los enlaces de inscripción se abren en el sitio oficial de la ciudad o la organización.", "Les liens d'inscription ouvrent le site officiel de la ville ou de l'organisation.", "Anmeldelinks öffnen die offizielle Website der Stadt oder Organisation."],
   ["Local baseball organization", "Organización local de béisbol", "Organisation locale de baseball", "Lokale Baseballorganisation"],
@@ -633,34 +589,8 @@ function localTranslate(target, text) {
   return text;
 }
 
-function escapeHtml(text) {
-  return text.replace(/[&<>"]/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-  })[character]);
-}
-
-function providerHtml(text) {
-  let html = "";
-  let previousEnd = 0;
-  for (const match of text.matchAll(properNounPattern)) {
-    const [name] = match;
-    const start = match.index;
-    html += escapeHtml(text.slice(previousEnd, start));
-    html += `<span class="notranslate">${escapeHtml(name)}</span>`;
-    previousEnd = start + name.length;
-  }
-  return html + escapeHtml(text.slice(previousEnd));
-}
-
-function translatedPlainText(html) {
-  return new DOMParser().parseFromString(html, "text/html").body.textContent;
-}
-
 function publicTextNodes() {
-  const excluded = "script, style, option, #thread-messages, #inbox-list, .honeypot";
+  const excluded = "script, style, option";
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
   let node;
@@ -672,7 +602,7 @@ function publicTextNodes() {
 }
 
 function publicAttributes() {
-  const excluded = "script, style, #thread-messages, #inbox-list, .honeypot";
+  const excluded = "script, style";
   const items = [];
   document.body.querySelectorAll("[placeholder], [aria-label], [title], img[alt]").forEach((element) => {
     if (element.closest(excluded)) return;
@@ -682,22 +612,6 @@ function publicAttributes() {
     }
   });
   return items;
-}
-
-async function requestTranslations(target, values) {
-  const translated = [];
-  for (let offset = 0; offset < values.length; offset += 40) {
-    const batch = values.slice(offset, offset + 40);
-    const response = await fetch("/api/translate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ to: target, texts: batch.map(providerHtml) }),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Translation is temporarily unavailable.");
-    translated.push(...result.texts.map(translatedPlainText));
-  }
-  return translated;
 }
 
 async function applyLanguage(target) {
@@ -710,118 +624,54 @@ async function applyLanguage(target) {
     if (!saved) { saved = new Map(); originalAttributes.set(element, saved); }
     if (!saved.has(attribute)) saved.set(attribute, value);
   });
-  const publicValues = [
-    ...textNodes.map((node) => originalText.get(node)),
-    ...attributes.map(({ element, attribute }) => originalAttributes.get(element).get(attribute)),
-  ];
-
   if (target === "en") {
     textNodes.forEach((node) => { node.nodeValue = originalText.get(node); });
     attributes.forEach(({ element, attribute }) => element.setAttribute(attribute, originalAttributes.get(element).get(attribute)));
     document.documentElement.lang = "en";
     activeLanguage = "en";
     saveLanguage(target);
-    languageStatus.textContent = providerTranslation
-      ? "Page language: English."
-      : "English selected. Full-page translation needs Microsoft Translator credentials.";
-    languageStatus.classList.toggle("is-visible", !providerTranslation);
-    return;
-  }
-
-  if (!providerTranslation) {
-    textNodes.forEach((node) => {
-      const source = originalText.get(node);
-      node.nodeValue = localTranslate(target, source);
-    });
-    attributes.forEach(({ element, attribute }) => {
-      const source = originalAttributes.get(element).get(attribute);
-      element.setAttribute(attribute, localTranslate(target, source));
-    });
-    document.documentElement.lang = target;
-    activeLanguage = target;
-    saveLanguage(target);
-    languageStatus.textContent = localTranslationNotice[target];
+    languageStatus.textContent = "English selected.";
     languageStatus.classList.add("is-visible");
-    languageSelect.disabled = false;
     return;
   }
 
-  languageStatus.textContent = "Translating the public page...";
-  languageSelect.disabled = true;
-  try {
-    const translated = await requestTranslations(target, publicValues);
-    textNodes.forEach((node, index) => {
-      const source = originalText.get(node);
-      const leading = source.match(/^\s*/)[0];
-      const trailing = source.match(/\s*$/)[0];
-      node.nodeValue = `${leading}${translated[index]}${trailing}`;
-    });
-    attributes.forEach(({ element, attribute }, index) => {
-      element.setAttribute(attribute, translated[textNodes.length + index]);
-    });
-    document.documentElement.lang = target;
-    activeLanguage = target;
-    saveLanguage(target);
-    languageStatus.textContent = "Public page translated; known local names are kept in English. Private messages are never sent for translation.";
-    languageStatus.classList.remove("is-visible");
-  } catch (error) {
+  if (!localLanguages[target]) {
     languageSelect.value = activeLanguage;
-    languageStatus.textContent = error.message;
-    languageStatus.classList.add("error");
-    languageStatus.classList.add("is-visible");
-  } finally {
-    languageSelect.disabled = false;
+    languageStatus.textContent = "That language is not available in this static version.";
+    languageStatus.classList.add("error", "is-visible");
+    return;
   }
+  textNodes.forEach((node) => {
+    const source = originalText.get(node);
+    node.nodeValue = localTranslate(target, source);
+  });
+  attributes.forEach(({ element, attribute }) => {
+    const source = originalAttributes.get(element).get(attribute);
+    element.setAttribute(attribute, localTranslate(target, source));
+  });
+  document.documentElement.lang = target;
+  activeLanguage = target;
+  saveLanguage(target);
+  languageStatus.textContent = localTranslationNotice[target];
+  languageStatus.classList.add("is-visible");
+  languageSelect.disabled = false;
 }
 
 languageSelect.addEventListener("change", () => applyLanguage(languageSelect.value));
 
-async function initializeLanguages() {
-  try {
-    const response = await fetch("/api/languages", { cache: "no-store" });
-    const result = await response.json();
-    if (!result.configured) {
-      providerTranslation = false;
-      Object.entries(localLanguages).forEach(([code, name]) => {
-        const option = document.createElement("option");
-        option.value = code;
-        option.textContent = name;
-        languageSelect.append(option);
-      });
-      languageSelect.disabled = false;
-      languageReady = true;
-      languageStatus.textContent = "Only some common phrases can be translated here. Full-page translation needs Microsoft Translator credentials.";
-      languageStatus.classList.add("is-visible");
-      restoreLanguage();
-      return;
-    }
-    providerTranslation = true;
-    result.languages.forEach(({ code, name }) => {
-      const option = document.createElement("option");
-      option.value = code;
-      option.textContent = name;
-      languageSelect.append(option);
-    });
-    languageSelect.disabled = false;
-    languageReady = true;
-    languageStatus.textContent = `${result.languages.length} translation languages available.`;
-    restoreLanguage();
-    } catch {
-    providerTranslation = false;
-
-    Object.entries(localLanguages).forEach(([code, name]) => {
-      const option = document.createElement("option");
-      option.value = code;
-      option.textContent = name;
-      languageSelect.append(option);
-    });
-
-    languageSelect.disabled = false;
-    languageReady = true;
-    languageStatus.textContent = "Some common phrases can be translated locally.";
-    languageStatus.classList.add("is-visible");
-    restoreLanguage();
-  }}
+function initializeLanguages() {
+  Object.entries(localLanguages).forEach(([code, name]) => {
+    const option = document.createElement("option");
+    option.value = code;
+    option.textContent = name;
+    languageSelect.append(option);
+  });
+  languageSelect.disabled = false;
+  languageReady = true;
+  languageStatus.textContent = "Built-in translations cover selected interface text.";
+  languageStatus.classList.add("is-visible");
+  restoreLanguage();
+}
 
 window.applyCommunityLanguage = () => {
   if (languageReady && activeLanguage !== "en") applyLanguage(activeLanguage);
