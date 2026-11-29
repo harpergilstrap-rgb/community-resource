@@ -1,28 +1,22 @@
-const { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } = require("node:crypto");
+const { randomBytes, randomUUID } = require("node:crypto");
 const http = require("node:http");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 
 const root = __dirname;
 const dataDir = path.resolve(process.env.DATA_DIR || path.join(root, "data"));
-const messageFile = path.join(dataDir, "private-messages.json");
 const eventFile = path.join(dataDir, "community-events.json");
 const port = Number(process.env.PORT || 4173);
 const production = process.env.NODE_ENV === "production";
-const adminPassword = process.env.ADMIN_PASSWORD || "";
 const publicOrigin = process.env.PUBLIC_ORIGIN || "";
 const translatorKey = process.env.TRANSLATOR_KEY || "";
 const translatorRegion = process.env.TRANSLATOR_REGION || "";
 const translatorEndpoint = process.env.TRANSLATOR_ENDPOINT || "https://api.cognitive.microsofttranslator.com";
-const passwordSalt = randomBytes(16);
-const passwordHash = adminPassword ? scryptSync(adminPassword, passwordSalt, 32) : null;
 const sessions = new Map();
 const limits = new Map();
 const sessionLifetime = 8 * 60 * 60 * 1000;
 const maxBodyBytes = 12000;
-let messages = [];
 let events = [];
-let writes = Promise.resolve();
 let eventWrites = Promise.resolve();
 let languageCache = { expiresAt: 0, languages: null };
 
@@ -132,13 +126,7 @@ function headers(res) {
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-  res.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' https://images.unsplash.com https://www.cartersvillega.gov; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'");
-}
-
-function inboxReady() {
-  if (adminPassword.length < 16) return false;
-  if (!production) return true;
-  try { return new URL(publicOrigin).protocol === "https:"; } catch { return false; }
+  res.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' https://images.unsplash.com https://www.cartersvillega.gov; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co wss://*.supabase.co; form-action 'self'; base-uri 'self'; frame-ancestors 'none'");
 }
 
 function sameOrigin(req) {
@@ -176,22 +164,6 @@ function limited(key, maximum, windowMs) {
 }
 
 function ip(req) { return req.socket.remoteAddress || "unknown"; }
-function hashToken(token) { return createHash("sha256").update(token).digest("hex"); }
-
-function getThread(token) {
-  if (typeof token !== "string" || !/^[a-f0-9]{64}$/i.test(token)) return null;
-  const expected = Buffer.from(hashToken(token), "hex");
-  return messages.find((item) => {
-    const stored = Buffer.from(item.tokenHash, "hex");
-    return stored.length === expected.length && timingSafeEqual(stored, expected);
-  }) || null;
-}
-
-function bearer(req) {
-  const value = req.headers.authorization || "";
-  return value.startsWith("Bearer ") ? value.slice(7) : "";
-}
-
 function getSession(req) {
   const cookie = (req.headers.cookie || "").split(";").map((part) => part.trim()).find((part) => part.startsWith("cg_admin="));
   const id = cookie?.slice("cg_admin=".length);
@@ -207,23 +179,6 @@ function getSession(req) {
 function setCookie(res, value, maxAge) {
   res.setHeader("Set-Cookie", `cg_admin=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${production ? "; Secure" : ""}`);
 }
-
-function saveMessages() {
-  writes = writes.then(async () => {
-    const temp = `${messageFile}.${process.pid}.tmp`;
-    await fs.writeFile(temp, JSON.stringify(messages, null, 2), { mode: 0o600 });
-    await fs.chmod(temp, 0o600);
-    await fs.rename(temp, messageFile);
-    await fs.chmod(messageFile, 0o600);
-  });
-  return writes;
-}
-
-function publicThread(item) {
-  return { id: item.id, name: item.name, messages: item.messages, createdAt: item.createdAt };
-}
-
-function replyMatch(pathname) { return pathname.match(/^\/api\/admin\/messages\/([a-f0-9-]+)\/reply$/); }
 
 function saveEvents() {
   eventWrites = eventWrites.then(async () => {
@@ -331,11 +286,6 @@ async function supportedLanguages() {
 }
 
 async function api(req, res, url) {
-  if (url.pathname === "/api/session" && req.method === "GET") {
-    const session = getSession(req);
-    return sendJson(res, 200, { authenticated: session?.role === "admin", inboxConfigured: inboxReady() });
-  }
-
   if (url.pathname === "/api/student/session" && req.method === "GET") {
     const session = getSession(req);
     return sendJson(res, 200, { authenticated: session?.role === "student", demoOnly: !production });
@@ -456,91 +406,12 @@ async function api(req, res, url) {
     } catch { return sendJson(res, 502, { error: "Translation is temporarily unavailable." }); }
   }
 
-  if (url.pathname === "/api/login" && req.method === "POST") {
-    if (!sameOrigin(req)) return sendJson(res, 403, { error: "Request origin not allowed." });
-    if (!inboxReady()) return sendJson(res, 503, { error: "Private inbox is not configured on this server yet." });
-    if (!limited(`login:${ip(req)}`, 5, 15 * 60 * 1000)) return sendJson(res, 429, { error: "Too many sign-in attempts. Try again later." });
-    try {
-      const body = await jsonBody(req);
-      const candidate = typeof body.password === "string" ? scryptSync(body.password, passwordSalt, 32) : Buffer.alloc(32);
-      if (!timingSafeEqual(candidate, passwordHash)) return sendJson(res, 401, { error: "That password did not match." });
-      const id = randomBytes(32).toString("hex");
-      sessions.set(id, { expiresAt: Date.now() + sessionLifetime, role: "admin" });
-      setCookie(res, id, sessionLifetime / 1000);
-      return sendJson(res, 200, { authenticated: true });
-    } catch { return sendJson(res, 400, { error: "Could not read the sign-in request." }); }
-  }
-
   if (url.pathname === "/api/logout" && req.method === "POST") {
     if (!sameOrigin(req)) return sendJson(res, 403, { error: "Request origin not allowed." });
     const cookie = (req.headers.cookie || "").split(";").map((part) => part.trim()).find((part) => part.startsWith("cg_admin="));
     if (cookie) sessions.delete(cookie.slice("cg_admin=".length));
     setCookie(res, "", 0);
     return sendJson(res, 200, { authenticated: false });
-  }
-
-  if (url.pathname === "/api/messages" && req.method === "POST") {
-    if (!sameOrigin(req)) return sendJson(res, 403, { error: "Request origin not allowed." });
-    if (!inboxReady()) return sendJson(res, 503, { error: "The private inbox is not configured yet. Your message was not sent." });
-    if (!limited(`message:${ip(req)}`, 5, 60 * 60 * 1000)) return sendJson(res, 429, { error: "Please wait before sending another message." });
-    try {
-      const body = await jsonBody(req);
-      if (typeof body.website === "string" && body.website.trim()) return sendJson(res, 400, { error: "Could not send this message." });
-      const name = typeof body.name === "string" ? body.name.trim().slice(0, 80) : "";
-      const email = typeof body.email === "string" ? body.email.trim().slice(0, 254) : "";
-      const text = typeof body.message === "string" ? body.message.trim() : "";
-      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || text.length < 5 || text.length > 3000) {
-        return sendJson(res, 400, { error: "Add your name, a valid email address, and a message up to 3,000 characters." });
-      }
-      const token = randomBytes(32).toString("hex");
-      const now = new Date().toISOString();
-      const item = { id: randomUUID(), name, email, tokenHash: hashToken(token), createdAt: now, messages: [{ from: "neighbor", text, at: now }] };
-      messages.unshift(item);
-      await saveMessages();
-      const origin = publicOrigin || `http://${req.headers.host || `localhost:${port}`}`;
-      return sendJson(res, 201, { threadUrl: `${origin}/#thread=${token}` });
-    } catch { return sendJson(res, 400, { error: "Could not send this message. Please try again." }); }
-  }
-
-  if (url.pathname === "/api/thread" && req.method === "GET") {
-    const item = getThread(bearer(req));
-    return item ? sendJson(res, 200, publicThread(item)) : sendJson(res, 404, { error: "This private conversation link is not valid." });
-  }
-
-  if (url.pathname === "/api/thread/reply" && req.method === "POST") {
-    if (!sameOrigin(req)) return sendJson(res, 403, { error: "Request origin not allowed." });
-    const item = getThread(bearer(req));
-    if (!item) return sendJson(res, 404, { error: "This private conversation link is not valid." });
-    if (!limited(`thread:${item.id}`, 20, 60 * 60 * 1000)) return sendJson(res, 429, { error: "Please wait before sending another reply." });
-    try {
-      const body = await jsonBody(req);
-      const text = typeof body.message === "string" ? body.message.trim() : "";
-      if (text.length < 2 || text.length > 3000) return sendJson(res, 400, { error: "Replies must be between 2 and 3,000 characters." });
-      item.messages.push({ from: "neighbor", text, at: new Date().toISOString() });
-      await saveMessages();
-      return sendJson(res, 201, publicThread(item));
-    } catch { return sendJson(res, 400, { error: "Could not send your reply. Please try again." }); }
-  }
-
-  if (url.pathname === "/api/admin/messages" && req.method === "GET") {
-    if (getSession(req)?.role !== "admin") return sendJson(res, 401, { error: "Sign in to view the private inbox." });
-    return sendJson(res, 200, messages.map(({ id, name, email, createdAt, messages: thread }) => ({ id, name, email, createdAt, messages: thread })));
-  }
-
-  const match = replyMatch(url.pathname);
-  if (match && req.method === "POST") {
-    if (!sameOrigin(req)) return sendJson(res, 403, { error: "Request origin not allowed." });
-    if (getSession(req)?.role !== "admin") return sendJson(res, 401, { error: "Sign in to reply to messages." });
-    try {
-      const body = await jsonBody(req);
-      const text = typeof body.message === "string" ? body.message.trim() : "";
-      const item = messages.find((message) => message.id === match[1]);
-      if (!item) return sendJson(res, 404, { error: "Conversation not found." });
-      if (text.length < 2 || text.length > 3000) return sendJson(res, 400, { error: "Replies must be between 2 and 3,000 characters." });
-      item.messages.push({ from: "coordinator", text, at: new Date().toISOString() });
-      await saveMessages();
-      return sendJson(res, 201, { messages: item.messages });
-    } catch { return sendJson(res, 400, { error: "Could not send this reply. Please try again." }); }
   }
 
   return sendJson(res, 404, { error: "Not found." });
@@ -556,6 +427,8 @@ async function handle(req, res) {
     "/accessibility.js": "accessibility.js",
     "/clubs-data.js": "clubs-data.js",
     "/clubs.js": "clubs.js",
+    "/private-messages.js": "private-messages.js",
+    "/supabase-config.js": "supabase-config.js",
   };
   if (req.method === "GET" && scripts[url.pathname]) {
     try {
@@ -615,14 +488,6 @@ async function handle(req, res) {
 async function start() {
   await fs.mkdir(dataDir, { recursive: true, mode: 0o700 });
   try {
-    messages = JSON.parse(await fs.readFile(messageFile, "utf8"));
-    if (!Array.isArray(messages)) throw new Error("Invalid private inbox file.");
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-    await fs.writeFile(messageFile, "[]", { mode: 0o600 });
-    await fs.chmod(messageFile, 0o600);
-  }
-  try {
     const storedEvents = JSON.parse(await fs.readFile(eventFile, "utf8"));
     if (!Array.isArray(storedEvents)) throw new Error("Invalid community events file.");
     events = [...seedEvents, ...storedEvents.filter((item) => item.createdBy !== "city")];
@@ -640,7 +505,6 @@ async function start() {
   });
   server.listen(port, "0.0.0.0", () => {
     console.log(`Community guide listening on http://localhost:${port}`);
-    if (!inboxReady()) console.log("Private inbox is disabled until ADMIN_PASSWORD is set (16+ characters).");
     if (!translatorConfigured()) console.log("Automatic languages are disabled until TRANSLATOR_KEY and TRANSLATOR_REGION are set.");
     if (production) console.log("Student event creation is disabled because only the local demo sign-in is implemented.");
   });

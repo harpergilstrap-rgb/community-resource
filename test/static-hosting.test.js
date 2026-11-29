@@ -114,12 +114,18 @@ test("the published event feed is valid, public, and consumed through a relative
   assert.equal(myClubsUrl.searchParams.get("calendar"), "my-clubs");
 });
 
-test("browser-only features are clearly scoped and messaging is not falsely presented as private", () => {
+test("Supabase messaging is static-hosted, RLS-backed, and never uses a secret key", () => {
   const home = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
   const subpageStyles = fs.readFileSync(path.join(publicDir, "subpages.css"), "utf8");
-  assert.match(home, /Private messages unavailable/);
-  assert.match(home, /does not collect, send, or store messages/);
-  assert.doesNotMatch(home, /id="contact-form"|id="admin-open"|id="admin-login-form"/);
+  assert.match(home, /id="contact-form"/);
+  assert.match(home, /id="coordinator-login-form"/);
+  assert.match(home, /id="coordinator-message-list"/);
+  assert.match(home, /id="contact-fallback"/);
+  assert.match(home, /id="contact-form" method="post" action="\.\/"[^>]*hidden/);
+  assert.match(home, /id="coordinator-login-form" method="post" action="\.\/" hidden/);
+  assert.match(home, /class="honeypot"/);
+  assert.match(home, /cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\./);
+  assert.match(home, /Only coordinators permitted by its Row Level Security policies can open the inbox/);
   assert.match(home, /RSVP counts are saved only in your browser/);
   assert.match(home, /saved events are visible only on this device/);
   assert.match(home, /class="calendar-filters" role="group"/);
@@ -127,6 +133,24 @@ test("browser-only features are clearly scoped and messaging is not falsely pres
   assert.match(subpageStyles, /html\.high-contrast \.mayor-layout figure\{[^}]*background-image:none!important/);
   const clubsPage = fs.readFileSync(path.join(publicDir, "clubs.html"), "utf8");
   assert.match(clubsPage, /class="club-filters" role="group"/);
+
+  const configSource = fs.readFileSync(path.join(publicDir, "supabase-config.js"), "utf8");
+  assert.match(configSource, /YOUR_PROJECT_ID\.supabase\.co/);
+  assert.match(configSource, /YOUR_SUPABASE_PUBLISHABLE_KEY/);
+  assert.doesNotMatch(configSource, /service_role|sb_secret_/i);
+  const messagingSource = fs.readFileSync(path.join(publicDir, "private-messages.js"), "utf8");
+  assert.match(messagingSource, /\.from\("private_messages"\)\s*\.insert\(\{ name, email, message \}\)/);
+  assert.match(messagingSource, /\.auth\.signInWithPassword/);
+  assert.doesNotMatch(messagingSource, /\.auth\.signUp/);
+  assert.match(messagingSource, /\.update\(update\)/);
+  assert.match(messagingSource, /if \(website\)/);
+  assert.match(messagingSource, /value\.startsWith\("sb_secret_"\)/);
+  assert.match(messagingSource, /private-content/);
+
+  const serverSource = fs.readFileSync(path.join(root, "server.js"), "utf8");
+  assert.doesNotMatch(serverSource, /private-messages\.json|saveMessages|\/api\/messages|\/api\/admin\/messages|\/api\/thread/);
+  assert.match(serverSource, /https:\/\/cdn\.jsdelivr\.net/);
+  assert.match(serverSource, /https:\/\/\*\.supabase\.co/);
 
   const clubSource = fs.readFileSync(path.join(publicDir, "clubs-data.js"), "utf8");
   const context = { window: {} };

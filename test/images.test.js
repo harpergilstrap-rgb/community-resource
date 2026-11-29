@@ -54,6 +54,22 @@ test("the local preview serves credited photographs and the static event feed", 
   assert.ok(Array.isArray(feed.events));
   assert.ok(feed.events.length > 0);
 
+  for (const script of ["supabase-config.js", "private-messages.js"]) {
+    const response = await fetch(`http://127.0.0.1:${port}/${script}`);
+    assert.equal(response.status, 200, script);
+    assert.match(response.headers.get("content-type"), /javascript/);
+  }
+  const homePage = await fetch(`http://127.0.0.1:${port}/`);
+  assert.equal(homePage.status, 200);
+  const policy = homePage.headers.get("content-security-policy");
+  assert.match(policy, /https:\/\/cdn\.jsdelivr\.net/);
+  assert.match(policy, /https:\/\/\*\.supabase\.co/);
+  assert.match(policy, /wss:\/\/\*\.supabase\.co/);
+  const legacyMessageApi = await fetch(`http://127.0.0.1:${port}/api/messages`);
+  assert.equal(legacyMessageApi.status, 404);
+  const legacyInboxApi = await fetch(`http://127.0.0.1:${port}/api/admin/messages`);
+  assert.equal(legacyInboxApi.status, 404);
+
   const missing = await fetch(`http://127.0.0.1:${port}/images/not-listed.jpg`);
   assert.equal(missing.status, 404);
 });

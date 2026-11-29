@@ -32,13 +32,13 @@ test("built-in translations cover controls and preserve names and unmatched sent
   assert.equal(biographyParagraphs.length, 4);
 
   for (const language of ["es", "fr", "de"]) {
-    for (const text of ["Translate page", "Accessibility settings", "Larger text", "High contrast", "Underline links", "Reduce motion", "Reset settings", "Selected date", "Bookmark", "Messaging status", "Messages & privacy", "Private messages unavailable", "Time not published"]) {
+    for (const text of ["Translate page", "Accessibility settings", "Larger text", "High contrast", "Underline links", "Reduce motion", "Reset settings", "Selected date", "Bookmark", "Messages & privacy", "Send a message", "Coordinator inbox", "Coordinator email", "Mark as read", "Mark resolved", "The message form needs JavaScript and the configured Supabase connection. No message is sent unless you submit the form.", "JavaScript is required to send a message. The form is unavailable until JavaScript is enabled.", "Time not published"]) {
       assert.notEqual(translate(language, text), text, `${language}: ${text}`);
     }
     assert.notEqual(
-      translate(language, "This page does not collect, send, or store messages or personal information."),
-      "This page does not collect, send, or store messages or personal information.",
-      `${language}: static messaging notice`,
+      translate(language, "Messages are sent to the configured Supabase project. Only coordinators allowed by its Row Level Security policies can open the inbox."),
+      "Messages are sent to the configured Supabase project. Only coordinators allowed by its Row Level Security policies can open the inbox.",
+      `${language}: Supabase messaging and RLS notice`,
     );
     assert.notEqual(
       translate(language, "No upcoming city events are listed right now. Check the City's official calendars for current dates."),
@@ -128,8 +128,11 @@ test("saved language translates new club content and switching to English restor
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../public/clubs-data.js"), "utf8"), context);
   const club = context.window.communityClubs[0];
-  const addNode = (text) => {
-    const node = { nodeValue: text, parentElement: { closest() { return null; } } };
+  const addNode = (text, privateContent = false) => {
+    const parentElement = {
+      closest(selector) { return privateContent && selector.includes(".private-content") ? parentElement : null; },
+    };
+    const node = { nodeValue: text, parentElement };
     nodes.push(node);
     return node;
   };
@@ -139,6 +142,7 @@ test("saved language translates new club content and switching to English restor
   linkText.parentElement = { closest() { return null; }, href: link.href };
   const date = addNode("Wednesday, November 18, 2026");
   const empty = addNode("Nothing listed for this day yet.");
+  const privateMessage = addNode("Your message", true);
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../public/languages.js"), "utf8"), context);
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(fetchCalls, 0);
@@ -149,11 +153,13 @@ test("saved language translates new club content and switching to English restor
   assert.equal(linkText.parentElement.href, link.href);
   assert.equal(date.nodeValue, new Intl.DateTimeFormat("es", { dateStyle: "full", timeZone: "UTC" }).format(new Date("2026-11-18T00:00:00Z")));
   assert.equal(empty.nodeValue, "Aún no hay eventos para este día.");
+  assert.equal(privateMessage.nodeValue, "Your message");
 
   const newClub = context.window.communityClubs[1];
   const newDescription = addNode(newClub.description);
   context.window.applyCommunityLanguage();
   assert.notEqual(newDescription.nodeValue, newClub.description);
+  assert.equal(privateMessage.nodeValue, "Your message");
 
   select.value = "en";
   await listeners.change();
@@ -162,5 +168,6 @@ test("saved language translates new club content and switching to English restor
   assert.equal(linkText.nodeValue, "Rome · current opportunities ↗");
   assert.equal(linkText.parentElement.href, link.href);
   assert.equal(date.nodeValue, "Wednesday, November 18, 2026");
+  assert.equal(privateMessage.nodeValue, "Your message");
   assert.equal(saved.get("common-ground-page-language"), "en");
 });
