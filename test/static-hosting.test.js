@@ -135,11 +135,21 @@ test("Supabase messaging is static-hosted, RLS-backed, and never uses a secret k
   assert.match(clubsPage, /class="club-filters" role="group"/);
 
   const configSource = fs.readFileSync(path.join(publicDir, "supabase-config.js"), "utf8");
-  assert.match(configSource, /YOUR_PROJECT_ID\.supabase\.co/);
-  assert.match(configSource, /YOUR_SUPABASE_PUBLISHABLE_KEY/);
+  const configContext = vm.createContext({ window: {} });
+  vm.runInContext(configSource, configContext);
+  const { projectUrl, publishableKey } = configContext.window.COMMON_GROUND_SUPABASE_CONFIG;
+  assert.match(projectUrl, /^https:\/\/[^/]+\.supabase\.co$/);
+  assert.ok(typeof publishableKey === "string" && publishableKey.length > 0);
   assert.doesNotMatch(configSource, /service_role|sb_secret_/i);
+  if (!publishableKey.startsWith("sb_publishable_")) {
+    const payload = JSON.parse(Buffer.from(publishableKey.split(".")[1], "base64url").toString("utf8"));
+    assert.equal(payload.role, "anon");
+  }
   const messagingSource = fs.readFileSync(path.join(publicDir, "private-messages.js"), "utf8");
-  assert.match(messagingSource, /\.from\("private_messages"\)\s*\.insert\(\{ name, email, message \}\)/);
+  assert.match(messagingSource, /\.from\("private_messages"\)\s*\.insert\(\{ sender_name: name, sender_email: email, message \}\)/);
+  assert.match(messagingSource, /\.select\(columns\)/);
+  assert.match(messagingSource, /const columns = "id,sender_name,sender_email,message,status,created_at"/);
+  assert.doesNotMatch(messagingSource, /is_read|is_resolved|\bname,email\b/);
   assert.match(messagingSource, /\.auth\.signInWithPassword/);
   assert.doesNotMatch(messagingSource, /\.auth\.signUp/);
   assert.match(messagingSource, /\.update\(update\)/);

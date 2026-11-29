@@ -96,7 +96,7 @@
     }).format(date);
   }
 
-  function renderInbox() {
+  function renderInbox(focusTarget) {
     coordinatorMessageList.replaceChildren();
     if (!messages.length) {
       coordinatorMessageList.append(createTextElement("p", "inbox-empty", "No messages available. If you expected messages, check this account's coordinator RLS access."));
@@ -104,17 +104,19 @@
       return;
     }
 
+    let buttonToFocus = null;
     messages.forEach((message) => {
       const card = createTextElement("article", "inbox-item", "");
+      card.setAttribute("data-message-id", message.id);
       const heading = createTextElement("h3", "", message.sender_name || "Community message");
       const email = createTextElement("p", "inbox-email", message.sender_email || "");
       const date = createTextElement("p", "inbox-date", formatTimestamp(message.created_at));
-      const isRead = message.status === "read" || message.status === "resolved";
+      const isRead = message.status === "read";
       const isResolved = message.status === "resolved";
       const state = createTextElement(
         "p",
         "message-state",
-        message.status === "unread" ? "Unread" : message.status === "read" ? "Read" : message.status === "resolved" ? "Resolved" : `Unknown status: ${message.status}`,
+        message.status === "new" ? "New" : message.status === "read" ? "Read" : message.status === "resolved" ? "Resolved" : `Unknown status: ${message.status}`,
       );
       const body = createTextElement("p", "message-body", message.message || "");
       const actions = createTextElement("div", "message-actions", "");
@@ -127,37 +129,40 @@
       resolvedButton.type = "button";
       resolvedButton.setAttribute("data-message-action", "resolve");
       resolvedButton.setAttribute("aria-pressed", String(isResolved));
-      readButton.disabled = !["unread", "read", "resolved"].includes(message.status);
+      readButton.disabled = !["new", "read", "resolved"].includes(message.status);
       resolvedButton.disabled = readButton.disabled;
       readButton.addEventListener("click", () => updateMessage(
         message,
-        message.status === "unread" ? "read" : "unread",
+        message.status === "read" ? "new" : "read",
         "read",
         readButton,
         resolvedButton,
-        state,
       ));
       resolvedButton.addEventListener("click", () => updateMessage(
         message,
-        message.status === "resolved" ? "unread" : "resolved",
+        message.status === "resolved" ? "new" : "resolved",
         "resolve",
         resolvedButton,
         readButton,
-        state,
       ));
 
       heading.classList.add("private-content");
       email.classList.add("private-content");
       date.classList.add("private-content");
+      state.classList.add("private-content");
       body.classList.add("private-content");
+      if (focusTarget?.messageId === message.id) {
+        buttonToFocus = focusTarget.action === "read" ? readButton : resolvedButton;
+      }
       actions.append(readButton, resolvedButton);
       card.append(heading, email, date, state, body, actions);
       coordinatorMessageList.append(card);
     });
     window.applyCommunityLanguage?.();
+    buttonToFocus?.focus();
   }
 
-  async function loadInbox() {
+  async function loadInbox(focusTarget) {
     announce(coordinatorInboxStatus, "Loading messages...");
     try {
       const { data, error } = await ensureClient()
@@ -166,13 +171,14 @@
         .order("created_at", { ascending: false });
       if (error) throw error;
       messages = Array.isArray(data) ? data : [];
-      renderInbox();
+      renderInbox(focusTarget);
       announce(
         coordinatorInboxStatus,
         messages.length
           ? `${messages.length} ${messages.length === 1 ? "message" : "messages"} loaded.`
           : "No messages available. If you expected messages, check this account's coordinator RLS access.",
       );
+      return true;
     } catch (error) {
       console.error("Could not load Supabase coordinator inbox.", error);
       messages = [];
@@ -182,11 +188,13 @@
         "Could not load the inbox. Check coordinator access and the private_messages table/RLS configuration.",
         true,
       );
+      return false;
     }
   }
 
-  async function updateMessage(message, status, action, button, otherButton, state) {
+  async function updateMessage(message, status, action, button, otherButton) {
     button.disabled = true;
+    otherButton.disabled = true;
     announce(coordinatorInboxStatus, "Updating message...");
     try {
       const update = { status };
@@ -198,27 +206,13 @@
         .maybeSingle();
       if (error) throw error;
       if (!data) throw new Error("No message was updated; coordinator RLS access may be missing.");
-      Object.assign(message, data);
-      const isRead = message.status === "read" || message.status === "resolved";
-      const isResolved = message.status === "resolved";
-      state.textContent = message.status === "unread" ? "Unread" : message.status === "read" ? "Read" : "Resolved";
-      const readLabel = isRead ? "Mark as unread" : "Mark as read";
-      const resolvedLabel = isResolved ? "Reopen" : "Mark resolved";
-      const readButton = action === "read" ? button : otherButton;
-      const resolvedButton = action === "resolve" ? button : otherButton;
-      readButton.textContent = readLabel;
-      readButton.setAttribute("aria-pressed", String(isRead));
-      resolvedButton.textContent = resolvedLabel;
-      resolvedButton.setAttribute("aria-pressed", String(isResolved));
-      button.disabled = false;
-      otherButton.disabled = false;
-      button.focus();
+      if (!await loadInbox({ messageId: message.id, action })) return;
       announce(coordinatorInboxStatus, "Message status updated.");
-      window.applyCommunityLanguage?.();
     } catch (error) {
       console.error("Could not update Supabase message status.", error);
       announce(coordinatorInboxStatus, "Could not update this message. Check coordinator RLS permissions and try again.", true);
       button.disabled = false;
+      otherButton.disabled = false;
     }
   }
 

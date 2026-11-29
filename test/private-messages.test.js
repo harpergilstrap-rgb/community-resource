@@ -87,12 +87,11 @@ function createHarness(options = {}) {
   const calls = [];
   const rows = options.rows || [{
     id: "message-1",
-    name: "Neighbor",
-    email: "neighbor@example.com",
+    sender_name: "Neighbor",
+    sender_email: "neighbor@example.com",
     message: "Please add a local resource.",
+    status: "new",
     created_at: "2026-11-29T12:00:00.000Z",
-    is_read: false,
-    is_resolved: false,
   }];
   let session = options.session || null;
   let insertError = null;
@@ -128,7 +127,7 @@ function createHarness(options = {}) {
                       if (!row) return { data: null, error: null };
                       Object.assign(row, payload);
                       return {
-                        data: { id: row.id, is_read: row.is_read, is_resolved: row.is_resolved },
+                        data: { id: row.id, status: row.status },
                         error: null,
                       };
                     },
@@ -220,10 +219,11 @@ test("public message submission inserts only the allowed fields and never reques
     },
   });
   assert.deepEqual(JSON.parse(JSON.stringify(app.calls.find((call) => call.operation === "insert").payload)), {
-    name: "Neighbor",
-    email: "neighbor@example.com",
+    sender_name: "Neighbor",
+    sender_email: "neighbor@example.com",
     message: "Please add a local resource.",
   });
+  assert.deepEqual(Object.keys(app.calls.find((call) => call.operation === "insert").payload).sort(), ["message", "sender_email", "sender_name"]);
   assert.equal(app.calls.some((call) => call.operation === "select"), false);
   assert.equal(app.elements["#contact-form"].textContent, "");
   assert.match(app.elements["#contact-status"].textContent, /message was sent/i);
@@ -257,7 +257,7 @@ test("message validation rejects malformed input and Supabase errors are surface
   assert.equal(app.errors.length, 1);
 });
 
-test("Supabase Auth gates inbox access and coordinators can update read/resolved flags", async () => {
+test("Supabase Auth gates inbox access and coordinators can update valid status values", async () => {
   const app = createHarness();
   await app.elements["#coordinator-open"].fire("click");
   assert.equal(app.elements["#coordinator-dialog"].open, true);
@@ -274,13 +274,15 @@ test("Supabase Auth gates inbox access and coordinators can update read/resolved
     { email: "coordinator@example.com", password: "example-password" },
   );
   assert.equal(app.elements["#coordinator-inbox"].hidden, false);
-  assert.equal(app.calls.find((call) => call.operation === "select").columns, "id,name,email,message,created_at,is_read,is_resolved");
+  assert.equal(app.calls.find((call) => call.operation === "select").columns, "id,sender_name,sender_email,message,status,created_at");
   assert.deepEqual(JSON.parse(JSON.stringify(app.calls.find((call) => call.operation === "order"))), {
     operation: "order",
     column: "created_at",
     options: { ascending: false },
   });
   assert.match(app.elements["#coordinator-message-list"].textContent, /Please add a local resource/);
+  assert.match(app.elements["#coordinator-message-list"].textContent, /Neighbor/);
+  assert.match(app.elements["#coordinator-message-list"].textContent, /neighbor@example\.com/);
 
   let buttons = findElements(
     app.elements["#coordinator-message-list"],
@@ -288,25 +290,99 @@ test("Supabase Auth gates inbox access and coordinators can update read/resolved
   );
   const markReadButton = buttons.find((button) => button.textContent === "Mark as read");
   await markReadButton.fire("click");
-  assert.deepEqual(JSON.parse(JSON.stringify(app.calls.find((call) => call.operation === "update").payload)), { is_read: true });
-  assert.equal(app.rows[0].is_read, true);
-  assert.equal(markReadButton.disabled, false);
-  assert.equal(markReadButton.focused, true);
-  assert.equal(markReadButton.getAttribute("aria-pressed"), "true");
+  assert.deepEqual(JSON.parse(JSON.stringify(app.calls.find((call) => call.operation === "update").payload)), { status: "read" });
+  assert.deepEqual(app.calls.find((call) => call.operation === "eq"), { operation: "eq", column: "id", id: "message-1" });
+  assert.equal(app.rows[0].status, "read");
+  buttons = findElements(
+    app.elements["#coordinator-message-list"],
+    (element) => element.tagName === "button",
+  );
+  const markUnreadButton = buttons.find((button) => button.textContent === "Mark as unread");
+  assert.equal(markUnreadButton.disabled, false);
+  assert.equal(markUnreadButton.focused, true);
+  assert.equal(markUnreadButton.getAttribute("aria-pressed"), "true");
   buttons = findElements(
     app.elements["#coordinator-message-list"],
     (element) => element.tagName === "button",
   );
   const markResolvedButton = buttons.find((button) => button.textContent === "Mark resolved");
   await markResolvedButton.fire("click");
-  assert.deepEqual(JSON.parse(JSON.stringify(app.calls.filter((call) => call.operation === "update")[1].payload)), { is_resolved: true });
-  assert.equal(app.rows[0].is_resolved, true);
-  assert.equal(markResolvedButton.getAttribute("aria-pressed"), "true");
+  assert.deepEqual(JSON.parse(JSON.stringify(app.calls.filter((call) => call.operation === "update")[1].payload)), { status: "resolved" });
+  assert.equal(app.rows[0].status, "resolved");
+
+  buttons = findElements(
+    app.elements["#coordinator-message-list"],
+    (element) => element.tagName === "button",
+  );
+  const reopenButton = buttons.find((button) => button.textContent === "Reopen");
+  await reopenButton.fire("click");
+  assert.deepEqual(JSON.parse(JSON.stringify(app.calls.filter((call) => call.operation === "update")[2].payload)), { status: "new" });
+  assert.equal(app.rows[0].status, "new");
+  assert.deepEqual(app.calls.filter((call) => call.operation === "eq")[2], { operation: "eq", column: "id", id: "message-1" });
+  buttons = findElements(
+    app.elements["#coordinator-message-list"],
+    (element) => element.tagName === "button",
+  );
+  const reopenedResolvedButton = buttons.find((button) => button.textContent === "Mark resolved");
+  assert.equal(reopenedResolvedButton.getAttribute("aria-pressed"), "false");
+  assert.match(app.elements["#coordinator-message-list"].textContent, /New/);
 
   await app.elements["#coordinator-sign-out"].fire("click");
   assert.ok(app.calls.some((call) => call.operation === "signOut"));
   assert.equal(app.elements["#coordinator-inbox"].hidden, true);
   assert.equal(app.elements["#coordinator-login-form"].hidden, false);
+});
+
+test("inbox actions update the selected row id and reload current statuses", async () => {
+  const rows = [
+    {
+      id: "message-1",
+      sender_name: "First neighbor",
+      sender_email: "first@example.com",
+      message: "First message contents.",
+      status: "new",
+      created_at: "2026-11-29T11:00:00.000Z",
+    },
+    {
+      id: "message-2",
+      sender_name: "Second neighbor",
+      sender_email: "second@example.com",
+      message: "Second message contents.",
+      status: "new",
+      created_at: "2026-11-29T12:00:00.000Z",
+    },
+  ];
+  const app = createHarness({ session: { access_token: "mock-coordinator-session" }, rows });
+  await app.elements["#coordinator-open"].fire("click");
+
+  const cards = findElements(app.elements["#coordinator-message-list"], (element) => element.classList.contains("inbox-item"));
+  const secondCard = cards.find((card) => card.getAttribute("data-message-id") === "message-2");
+  const secondReadButton = findElements(secondCard, (element) => element.tagName === "button")
+    .find((button) => button.textContent === "Mark as read");
+  await secondReadButton.fire("click");
+  assert.deepEqual(app.calls.filter((call) => call.operation === "eq").at(-1), {
+    operation: "eq",
+    column: "id",
+    id: "message-2",
+  });
+  assert.equal(rows[1].status, "read");
+  assert.equal(rows[0].status, "new");
+  assert.equal(app.calls.filter((call) => call.operation === "select").length, 2);
+
+  const refreshedFirstCard = findElements(app.elements["#coordinator-message-list"], (element) => element.classList.contains("inbox-item"))
+    .find((card) => card.getAttribute("data-message-id") === "message-1");
+  const firstResolveButton = findElements(refreshedFirstCard, (element) => element.tagName === "button")
+    .find((button) => button.textContent === "Mark resolved");
+  await firstResolveButton.fire("click");
+  assert.deepEqual(app.calls.filter((call) => call.operation === "eq").at(-1), {
+    operation: "eq",
+    column: "id",
+    id: "message-1",
+  });
+  assert.equal(rows[0].status, "resolved");
+  assert.equal(rows[1].status, "read");
+  assert.equal(app.calls.filter((call) => call.operation === "select").length, 3);
+  assert.match(app.elements["#coordinator-message-list"].textContent, /Resolved/);
 });
 
 test("inbox rows remain subject to RLS for authenticated non-coordinator accounts", async () => {
@@ -336,7 +412,7 @@ test("RLS read and update failures are surfaced without exposing inbox rows", as
     (element) => element.tagName === "button",
   ).find((button) => button.textContent === "Mark as read");
   await readButton.fire("click");
-  assert.equal(deniedUpdate.rows[0].is_read, false);
+  assert.equal(deniedUpdate.rows[0].status, "new");
   assert.match(deniedUpdate.elements["#coordinator-inbox-status"].textContent, /Could not update this message/);
 });
 

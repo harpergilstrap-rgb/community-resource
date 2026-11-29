@@ -32,7 +32,7 @@ test("built-in translations cover controls and preserve names and unmatched sent
   assert.equal(biographyParagraphs.length, 4);
 
   for (const language of ["es", "fr", "de"]) {
-    for (const text of ["Translate page", "Accessibility settings", "Larger text", "High contrast", "Underline links", "Reduce motion", "Reset settings", "Selected date", "Bookmark", "Messages & privacy", "Send a message", "Coordinator inbox", "Coordinator email", "Mark as read", "Mark resolved", "The message form needs JavaScript and the configured Supabase connection. No message is sent unless you submit the form.", "JavaScript is required to send a message. The form is unavailable until JavaScript is enabled.", "Time not published"]) {
+    for (const text of ["Translate page", "Accessibility settings", "Larger text", "High contrast", "Underline links", "Reduce motion", "Reset settings", "Selected date", "Bookmark", "Messages & privacy", "Send a message", "Coordinator inbox", "Coordinator email", "Mark as read", "Mark resolved", "New", "The message form needs JavaScript and the configured Supabase connection. No message is sent unless you submit the form.", "JavaScript is required to send a message. The form is unavailable until JavaScript is enabled.", "Time not published"]) {
       assert.notEqual(translate(language, text), text, `${language}: ${text}`);
     }
     assert.notEqual(
