@@ -12,7 +12,7 @@
   const coordinatorInboxStatus = document.querySelector("#coordinator-inbox-status");
   const coordinatorMessageList = document.querySelector("#coordinator-message-list");
   const coordinatorSignOut = document.querySelector("#coordinator-sign-out");
-  const columns = "id,name,email,message,created_at,is_read,is_resolved";
+  const columns = "id,sender_name,sender_email,message,status,created_at";
   let supabaseClient = null;
   let messages = [];
 
@@ -106,27 +106,45 @@
 
     messages.forEach((message) => {
       const card = createTextElement("article", "inbox-item", "");
-      const heading = createTextElement("h3", "", message.name || "Community message");
-      const email = createTextElement("p", "inbox-email", message.email || "");
+      const heading = createTextElement("h3", "", message.sender_name || "Community message");
+      const email = createTextElement("p", "inbox-email", message.sender_email || "");
       const date = createTextElement("p", "inbox-date", formatTimestamp(message.created_at));
+      const isRead = message.status === "read" || message.status === "resolved";
+      const isResolved = message.status === "resolved";
       const state = createTextElement(
         "p",
         "message-state",
-        `${message.is_read ? "Read" : "Unread"} · ${message.is_resolved ? "Resolved" : "Open"}`,
+        message.status === "unread" ? "Unread" : message.status === "read" ? "Read" : message.status === "resolved" ? "Resolved" : `Unknown status: ${message.status}`,
       );
       const body = createTextElement("p", "message-body", message.message || "");
       const actions = createTextElement("div", "message-actions", "");
-      const readButton = createTextElement("button", "calendar-manage", message.is_read ? "Mark as unread" : "Mark as read");
+      const readButton = createTextElement("button", "calendar-manage", isRead ? "Mark as unread" : "Mark as read");
       readButton.type = "button";
-      readButton.setAttribute("data-message-action", "is_read");
-      readButton.setAttribute("aria-pressed", String(Boolean(message.is_read)));
+      readButton.setAttribute("data-message-action", "read");
+      readButton.setAttribute("aria-pressed", String(isRead));
 
-      const resolvedButton = createTextElement("button", "calendar-manage", message.is_resolved ? "Reopen" : "Mark resolved");
+      const resolvedButton = createTextElement("button", "calendar-manage", isResolved ? "Reopen" : "Mark resolved");
       resolvedButton.type = "button";
-      resolvedButton.setAttribute("data-message-action", "is_resolved");
-      resolvedButton.setAttribute("aria-pressed", String(Boolean(message.is_resolved)));
-      readButton.addEventListener("click", () => updateMessage(message, "is_read", !message.is_read, readButton, resolvedButton, state));
-      resolvedButton.addEventListener("click", () => updateMessage(message, "is_resolved", !message.is_resolved, resolvedButton, readButton, state));
+      resolvedButton.setAttribute("data-message-action", "resolve");
+      resolvedButton.setAttribute("aria-pressed", String(isResolved));
+      readButton.disabled = !["unread", "read", "resolved"].includes(message.status);
+      resolvedButton.disabled = readButton.disabled;
+      readButton.addEventListener("click", () => updateMessage(
+        message,
+        message.status === "unread" ? "read" : "unread",
+        "read",
+        readButton,
+        resolvedButton,
+        state,
+      ));
+      resolvedButton.addEventListener("click", () => updateMessage(
+        message,
+        message.status === "resolved" ? "unread" : "resolved",
+        "resolve",
+        resolvedButton,
+        readButton,
+        state,
+      ));
 
       heading.classList.add("private-content");
       email.classList.add("private-content");
@@ -167,30 +185,33 @@
     }
   }
 
-  async function updateMessage(message, field, value, button, otherButton, state) {
+  async function updateMessage(message, status, action, button, otherButton, state) {
     button.disabled = true;
     announce(coordinatorInboxStatus, "Updating message...");
     try {
-      const update = { [field]: value };
+      const update = { status };
       const { data, error } = await ensureClient()
         .from("private_messages")
         .update(update)
         .eq("id", message.id)
-        .select("id,is_read,is_resolved")
+        .select("id,status")
         .maybeSingle();
       if (error) throw error;
       if (!data) throw new Error("No message was updated; coordinator RLS access may be missing.");
       Object.assign(message, data);
-      state.textContent = `${message.is_read ? "Read" : "Unread"} · ${message.is_resolved ? "Resolved" : "Open"}`;
-      const readLabel = message.is_read ? "Mark as unread" : "Mark as read";
-      const resolvedLabel = message.is_resolved ? "Reopen" : "Mark resolved";
-      const readButton = field === "is_read" ? button : otherButton;
-      const resolvedButton = field === "is_resolved" ? button : otherButton;
+      const isRead = message.status === "read" || message.status === "resolved";
+      const isResolved = message.status === "resolved";
+      state.textContent = message.status === "unread" ? "Unread" : message.status === "read" ? "Read" : "Resolved";
+      const readLabel = isRead ? "Mark as unread" : "Mark as read";
+      const resolvedLabel = isResolved ? "Reopen" : "Mark resolved";
+      const readButton = action === "read" ? button : otherButton;
+      const resolvedButton = action === "resolve" ? button : otherButton;
       readButton.textContent = readLabel;
-      readButton.setAttribute("aria-pressed", String(Boolean(message.is_read)));
+      readButton.setAttribute("aria-pressed", String(isRead));
       resolvedButton.textContent = resolvedLabel;
-      resolvedButton.setAttribute("aria-pressed", String(Boolean(message.is_resolved)));
+      resolvedButton.setAttribute("aria-pressed", String(isResolved));
       button.disabled = false;
+      otherButton.disabled = false;
       button.focus();
       announce(coordinatorInboxStatus, "Message status updated.");
       window.applyCommunityLanguage?.();
@@ -223,7 +244,7 @@
     try {
       const { error } = await ensureClient()
         .from("private_messages")
-        .insert({ name, email, message });
+        .insert({ sender_name: name, sender_email: email, message });
       if (error) throw error;
       messageForm.reset();
       announce(messageStatus, "Your message was sent. Only approved coordinators can read it through the private inbox.");
